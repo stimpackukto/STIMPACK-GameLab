@@ -1,4 +1,8 @@
 </main>
+<?php
+require_once __DIR__ . '/web_ads.php';
+stimpack_web_catalog_rails();
+?>
 <footer class="site-footer">
     <div class="container footer-inner">
         <div>
