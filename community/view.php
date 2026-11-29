@@ -109,6 +109,24 @@ try {
     $error = '커뮤니티 글을 불러올 수 없습니다.';
 }
 
+function community_post_link_meta(string &$content): string
+{
+    // 생성 시 본문 끝에 저장한 선택 링크만 추출하고 본문에서는 숨긴다.
+    if (!preg_match('~(?:\\r?\\n){2}\\[\\[community-link-url:([A-Za-z0-9_-]+)\\]\\]$~', $content, $match)) {
+        return '';
+    }
+    $decoded = base64_decode(strtr($match[1], '-_', '+/') . str_repeat('=', (4 - strlen($match[1]) % 4) % 4), true);
+    if (!is_string($decoded) || strlen($decoded) > 2048 || !filter_var($decoded, FILTER_VALIDATE_URL)) {
+        return '';
+    }
+    $scheme = strtolower((string)parse_url($decoded, PHP_URL_SCHEME));
+    if (!in_array($scheme, ['http', 'https'], true)) {
+        return '';
+    }
+    $content = substr($content, 0, -strlen($match[0]));
+    return $decoded;
+}
+
 function community_render_post_content(string $content): string
 {
     $pattern = '~\\[\\[community-image:(/uploads/community/[0-9]{4}/[0-9]{2}/[a-f0-9]{32}\\.(?:jpg|png|webp))\\]\\]~i';
@@ -140,6 +158,9 @@ function community_render_post_content(string $content): string
 
     return $result;
 }
+
+$postContent = $post ? (string)$post['content'] : '';
+$postLinkUrl = $post ? community_post_link_meta($postContent) : '';
 
 $pageTitle = $post
     ? (string)$post['title']
@@ -208,10 +229,18 @@ require dirname(__DIR__) . '/includes/header.php';
                                 </strong>
                             </span>
                         </div>
+                        <?php if ($postLinkUrl !== ''): ?>
+                            <div class="community-post-external-link">
+                                <span>링크</span>
+                                <a href="<?= e($postLinkUrl) ?>" target="_blank" rel="noopener noreferrer" title="<?= e($postLinkUrl) ?>">
+                                    <?= e($postLinkUrl) ?>
+                                </a>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <div class="community-post-content">
-                        <?= community_render_post_content((string)$post['content']) ?>
+                        <?= community_render_post_content($postContent) ?>
                     </div>
 
 
@@ -271,6 +300,9 @@ require dirname(__DIR__) . '/includes/header.php';
 
 
 <style>
+.community-post-external-link{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px;line-height:1.5}
+.community-post-external-link span{font-weight:700;color:#8bb4d0}
+.community-post-external-link a{color:#6ac8ff;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:break-word;min-width:0}
 .community-comments{margin-top:32px;padding-top:24px;border-top:1px solid #36536b}
 .community-comments h2{font-size:20px;margin:0 0 16px}
 .community-comment{padding:15px 0;border-top:1px solid #29445b;overflow-wrap:anywhere}
