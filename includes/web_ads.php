@@ -10,11 +10,7 @@ function stimpack_web_ad(string $side): void
     $slot = $side === 'left' ? '9572375206' : '8364777308';
     echo '<div class="stimpack-web-ad" data-stimpack-ad-side="' . $side . '" aria-label="광고">';
     echo '<ins class="adsbygoogle" data-ad-client="ca-pub-3505785580107470" data-ad-slot="' . $slot . '"';
-    if ($side === 'left') {
-        echo ' style="display:block" data-ad-format="auto" data-full-width-responsive="true"';
-    } else {
-        echo ' style="display:inline-block;width:160px;height:600px"';
-    }
+    echo ' style="display:inline-block;width:160px;height:600px"';
     echo '></ins></div>';
 }
 
