@@ -921,6 +921,44 @@ code{background:#06101a;border:1px solid #203c52;border-radius:5px;padding:2px 5
 }
 
 
+/* 커뮤니티 외부 링크 입력: 이미지 첨부 영역과 동일한 크기 및 배경 */
+.community-link-upload{
+  width:100%;
+  box-sizing:border-box;
+  margin:0 0 22px;
+  padding:14px;
+  border:1px solid #315a78;
+  border-radius:10px;
+  background:rgba(5,22,36,.68);
+}
+
+.community-form .community-link-upload input[type="url"]{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  height:44px;
+  margin:0;
+  padding:10px 13px;
+  border:1px solid #315a78;
+  border-radius:8px;
+  outline:none;
+  background:#fff;
+  color:#111;
+  font:inherit;
+}
+
+.community-form .community-link-upload input[type="url"]:focus{
+  border-color:#0b8fe4;
+  box-shadow:0 0 0 2px rgba(11,143,228,.2);
+}
+
+.community-link-upload p{
+  margin:9px 0 0;
+  color:#7892a8;
+  font-size:12px;
+}
+
 /* 커뮤니티 이미지 첨부 */
 .community-image-upload{
   margin:0 0 22px;
