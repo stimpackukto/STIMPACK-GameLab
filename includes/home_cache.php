@@ -19,7 +19,7 @@ function gamelab_home_cache_file(): string
 {
     $root = dirname(__DIR__);
     $dependencies = [
-        '/index.php', '/includes/header.php', '/includes/footer.php',
+        '/index.php', '/includes/header.php', '/includes/footer.php', '/includes/web_ads.php',
         '/includes/data.php', '/includes/catalog.php', '/includes/config.php',
         '/assets/css/style.css', '/assets/js/app.js',
         '/data/catalog/games.json', '/data/catalog/apps.json',
