@@ -36,6 +36,7 @@ $identitySub = $googleSub !== ''
 $formCategory = trim((string)($_POST['category'] ?? '자유'));
 $formTitle = trim((string)($_POST['title'] ?? ''));
 $formContent = trim((string)($_POST['content'] ?? ''));
+$formLinkUrl = trim((string)($_POST['link_url'] ?? ''));
 $error = '';
 $uploadedDiskPaths = [];
 
@@ -319,6 +320,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new RuntimeException('내용은 20,000자 이하로 작성해주세요.');
         }
 
+        if ($formLinkUrl !== '') {
+            if (strlen($formLinkUrl) > 2048 || !filter_var($formLinkUrl, FILTER_VALIDATE_URL)) {
+                throw new RuntimeException('올바른 링크 주소를 입력해 주세요.');
+            }
+            $scheme = strtolower((string)parse_url($formLinkUrl, PHP_URL_SCHEME));
+            if (!in_array($scheme, ['http', 'https'], true)) {
+                throw new RuntimeException('링크 주소는 http 또는 https만 사용할 수 있습니다.');
+            }
+        }
+
         [$uploadedPublicPaths, $uploadedDiskPaths] = community_store_uploaded_images(
             $_FILES['images'] ?? []
         );
@@ -330,6 +341,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $uploadedPublicPaths
             );
             $contentForDb .= "\n\n" . implode("\n", $imageTokens);
+        }
+
+        // 기존 테이블 변경 없이 링크를 본문 끝의 메타데이터로 보존한다.
+        if ($formLinkUrl !== '') {
+            $contentForDb .= "\n\n[[community-link-url:"
+                . rtrim(strtr(base64_encode($formLinkUrl), '+/', '-_'), '=')
+                . ']]';
         }
 
         $pdo = gamelab_db();
@@ -523,6 +541,19 @@ require dirname(__DIR__) . '/includes/header.php';
                                 aria-live="polite"
                             ></div>
                         </div>
+
+                        <label for="community-link-url">
+                            링크 주소 (선택)
+                        </label>
+                        <input
+                            id="community-link-url"
+                            type="url"
+                            name="link_url"
+                            value="<?= e($formLinkUrl) ?>"
+                            maxlength="2048"
+                            placeholder="https://example.com"
+                            inputmode="url"
+                        >
 
                         <div class="community-form-buttons">
                             <button
