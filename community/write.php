@@ -545,15 +545,18 @@ require dirname(__DIR__) . '/includes/header.php';
                         <label for="community-link-url">
                             링크 주소 (선택)
                         </label>
-                        <input
-                            id="community-link-url"
-                            type="url"
-                            name="link_url"
-                            value="<?= e($formLinkUrl) ?>"
-                            maxlength="2048"
-                            placeholder="https://example.com"
-                            inputmode="url"
-                        >
+                        <div class="community-link-upload">
+                            <input
+                                id="community-link-url"
+                                type="url"
+                                name="link_url"
+                                value="<?= e($formLinkUrl) ?>"
+                                maxlength="2048"
+                                placeholder="https://example.com"
+                                inputmode="url"
+                            >
+                            <p>연결할 웹페이지 주소를 입력하세요. 링크는 글 상단에 표시됩니다.</p>
+                        </div>
 
                         <div class="community-form-buttons">
                             <button
