@@ -69,7 +69,7 @@ try {
     $day = $now->format('Y-m-d');
     $chips = (int)$row['chips'];
     $used = (string)$row['refill_day'] === $day ? (int)$row['refill_count'] : 0;
-    $active = $db->prepare("SELECT p.match_id FROM poker_mp_match_players p JOIN poker_mp_matches m ON m.match_id=p.match_id WHERE p.google_sub=? AND m.status='reserved' LIMIT 1");
+    $active = $db->prepare("SELECT p.match_id FROM poker_mp_match_players p JOIN poker_mp_matches m ON m.match_id=p.match_id WHERE p.google_sub=? AND m.status='reserved' LIMIT 1 FOR UPDATE");
     $active->execute([$sub]);
     $reserved = (bool)$active->fetch();
     $status = 200;
