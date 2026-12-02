@@ -77,7 +77,7 @@
                     frame.allow="fullscreen; autoplay"; frame.allowFullscreen=true;
                     frame.addEventListener("load",attachNavigation);
                     frame.src=cfg.url+location.hash;
-                    document.body.appendChild(frame);
+                    (document.getElementById("poker-stage") || document.body).appendChild(frame);
                     notice.hidden=true;
                 });
             } finally { if (attempt === generation) release=null; }
