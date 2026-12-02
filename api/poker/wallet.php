@@ -69,10 +69,14 @@ try {
     $day = $now->format('Y-m-d');
     $chips = (int)$row['chips'];
     $used = (string)$row['refill_day'] === $day ? (int)$row['refill_count'] : 0;
+    $active = $db->prepare("SELECT p.match_id FROM poker_mp_match_players p JOIN poker_mp_matches m ON m.match_id=p.match_id WHERE p.google_sub=? AND m.status='reserved' LIMIT 1");
+    $active->execute([$sub]);
+    $reserved = (bool)$active->fetch();
     $status = 200;
     $error = null;
     if ($method === 'POST') {
-        if ($chips !== 0) { $status=409; $error='balance_not_empty'; }
+        if ($reserved) { $status=409; $error='match_in_progress'; }
+        elseif ($chips !== 0) { $status=409; $error='balance_not_empty'; }
         elseif ($used >= MP_REFILL_LIMIT) { $status=409; $error='daily_limit'; }
         else {
             $used++;
@@ -83,7 +87,7 @@ try {
     $stmt = $db->prepare('UPDATE poker_mp_wallets SET chips=?,refill_day=?,refill_count=? WHERE google_sub=?');
     $stmt->execute([$chips,$day,$used,$sub]);
     $db->commit();
-    $result = ['ok'=>$status===200,'chips'=>$chips,'refillUsed'=>$used,'refillRemaining'=>max(0,MP_REFILL_LIMIT-$used),'refillAmount'=>MP_REFILL_CHIPS,'canRefill'=>$chips===0 && $used<MP_REFILL_LIMIT,'resetAt'=>$now->modify('tomorrow')->setTime(0,0)->format(DATE_ATOM),'csrf'=>$csrf];
+    $result = ['ok'=>$status===200,'chips'=>$chips,'refillUsed'=>$used,'refillRemaining'=>max(0,MP_REFILL_LIMIT-$used),'refillAmount'=>MP_REFILL_CHIPS,'canRefill'=>!$reserved && $chips===0 && $used<MP_REFILL_LIMIT,'matchInProgress'=>$reserved,'resetAt'=>$now->modify('tomorrow')->setTime(0,0)->format(DATE_ATOM),'csrf'=>$csrf];
     if ($error !== null) $result['error']=$error;
     mp_wallet_reply($status,$result);
 } catch (Throwable $e) {
