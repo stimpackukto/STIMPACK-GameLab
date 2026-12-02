@@ -5,7 +5,6 @@ require_once dirname(__DIR__) . '/includes/config.php';
 require_once dirname(__DIR__) . '/includes/admin.php';
 require_once dirname(__DIR__) . '/includes/data.php';
 require_once dirname(__DIR__) . '/includes/reviews.php';
-require_once dirname(__DIR__) . '/includes/tester.php';
 
 
 /* =========================================================
@@ -30,38 +29,6 @@ $currentGoogleEmail = trim(
         ?? ''
     )
 );
-
-/* =========================================================
- * 테스터 상태
- * ========================================================= */
-
-$testerStatus = null;
-
-$canJoinTester = false;
-
-
-if ($currentGoogleEmail !== '') {
-
-    $testerStatus =
-        gamelab_tester_status(
-            $currentGoogleEmail
-        );
-
-
-    /*
-     * 테스터 DB에 아직 없는 경우에만
-     * auth.account 확인
-     */
-
-    if ($testerStatus === null) {
-
-        $canJoinTester =
-            gamelab_is_wow_account_email(
-                $currentGoogleEmail
-            );
-    }
-}
-
 
 /* =========================================================
  * 리뷰 작성/삭제 후 돌아왔을 때
@@ -682,109 +649,20 @@ require dirname(__DIR__) . '/includes/header.php';
     <?php endif; ?>
 
 
-    <!-- ===================================================
-         승인된 테스터
-         =================================================== -->
-
-    <?php if (
-        $testerStatus === 'approved'
-    ): ?>
-
-
-        <span class="
-            button
-            tester-approved
-        ">
-
-            ✓ 테스터
-
-        </span>
-
-
-    <!-- ===================================================
-         승인 대기
-         =================================================== -->
-
-    <?php elseif (
-        $testerStatus === 'pending'
-    ): ?>
-
-
-        <span class="
-            button
-            tester-pending
-        ">
-
-            ⏳ 테스터 참여대기
-
-        </span>
-
-
-    <!-- ===================================================
-         미승인
-         =================================================== -->
-
-    <?php elseif (
-        $testerStatus === 'rejected'
-    ): ?>
-
-
-        <span class="
-            button
-            tester-rejected
-        ">
-
-            테스터 참여 미승인
-
-        </span>
-
-
-    <!-- ===================================================
-         신규 신청 가능
-         =================================================== -->
-
-    <?php elseif (
-        $canJoinTester
-    ): ?>
-
-
-        <form
-            method="post"
-            action="/tester/join.php"
-            class="tester-join-form"
-        >
-
-
-            <input
-                type="hidden"
-                name="csrf"
-                value="<?= e(
-                    gamelab_csrf_token()
-                ) ?>"
-            >
-
-
-            <button
-                type="submit"
-                class="
-                    button
-                    tester-join-button
-                "
-            >
-
-                ＋ 테스터 참여
-
-            </button>
-
-
-        </form>
-
-
-    <?php endif; ?>
+    <a class="button primary"
+       href="https://groups.google.com/g/stimpack-gamelab"
+       target="_blank" rel="noopener noreferrer">
+        Google 그룹 가입
+    </a>
 
 
 </div>
 
+<p style="margin-top:16px;">
+    비공개 테스트에 참여하려면 STIMPACK Google 그룹에 가입한 뒤,
+    동일한 Google 계정으로 해당 앱의 Google Play 테스트에 참여해 주세요.
+    그룹 가입은 최초 한 번만 하면 됩니다.
+</p>
 
 </div>
 
