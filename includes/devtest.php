@@ -93,7 +93,16 @@ function gamelab_devtest_form_values(array $input): array
             }
         }
     }
+    $groupUrl = trim((string)($input['group_url'] ?? ''));
+    if ($groupUrl !== '' && !preg_match('~^https://groups\.google\.com/g/([a-zA-Z0-9][a-zA-Z0-9._-]{0,199})/?$~D', $groupUrl, $groupMatch)) {
+        throw new RuntimeException('Google 그룹 주소는 https://groups.google.com/g/그룹이름 형식으로 입력해 주세요.');
+    }
+    if ($groupUrl !== '') {
+        $groupUrl = 'https://groups.google.com/g/' . $groupMatch[1];
+        if ($playUrl === '') throw new RuntimeException('그룹 방식은 Google Play 주소 또는 테스트 참여 링크가 필요합니다.');
+    }
     return [
+        'group_url' => $groupUrl !== '' ? $groupUrl : null,
         'title' => $title,
         'description' => $description,
         'recruited_count' => $recruited,
@@ -194,7 +203,7 @@ function gamelab_devtest_list(PDO $db, string $status): array
     }
     $stmt = $db->prepare('
         SELECT id, owner_google_sub, title, description, recruited_count, target_count,
-               contact_email, image_path, video_url, play_url, status, created_at, started_at, completed_at
+               contact_email, image_path, video_url, play_url, group_url, status, created_at, started_at, completed_at
         FROM gamelab_devtest_projects
         WHERE status = ?
         ORDER BY updated_at DESC, id DESC
@@ -208,7 +217,7 @@ function gamelab_devtest_owned_project(PDO $db, int $id, string $sub, bool $lock
 {
     $stmt = $db->prepare('
         SELECT id, owner_google_sub, owner_email, title, description, recruited_count, target_count,
-               contact_email, image_path, video_url, play_url, status
+               contact_email, image_path, video_url, play_url, group_url, status
         FROM gamelab_devtest_projects
         WHERE id = ? AND owner_google_sub = ?
         LIMIT 1' . ($lock ? ' FOR UPDATE' : '')
@@ -228,13 +237,13 @@ function gamelab_devtest_create(PDO $db, array $user, array $values): void
         $stmt = $db->prepare('
             INSERT INTO gamelab_devtest_projects
             (owner_google_sub, owner_email, title, description, recruited_count, target_count,
-             contact_email, image_path, video_url, play_url, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'recruiting\')
+             contact_email, image_path, video_url, play_url, group_url, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'recruiting\')
         ');
         $stmt->execute([
             $user['sub'], $user['email'], $values['title'], $values['description'],
             $values['recruited_count'], $values['target_count'],
-            $values['contact_email'], $values['image_path'] ?? null, $values['video_url'], $values['play_url'],
+            $values['contact_email'], $values['image_path'] ?? null, $values['video_url'], $values['play_url'], $values['group_url'],
         ]);
         $projectId = (int)$db->lastInsertId();
         // This unique lock is the authoritative one-active-app constraint.
@@ -271,13 +280,13 @@ function gamelab_devtest_edit(PDO $db, array $user, int $id, array $values): voi
         $stmt = $db->prepare('
             UPDATE gamelab_devtest_projects
             SET title = ?, description = ?, recruited_count = ?, target_count = ?,
-                contact_email = ?, image_path = ?, video_url = ?, play_url = ?
+                contact_email = ?, image_path = ?, video_url = ?, play_url = ?, group_url = ?
             WHERE id = ? AND owner_google_sub = ? AND status IN (\'recruiting\', \'testing\')
         ');
         $stmt->execute([
             $values['title'], $values['description'],
             $values['recruited_count'], $values['target_count'],
-            $values['contact_email'], $imagePath, $values['video_url'], $values['play_url'], $id, $user['sub'],
+            $values['contact_email'], $imagePath, $values['video_url'], $values['play_url'], $values['group_url'], $id, $user['sub'],
         ]);
         $db->commit();
         if ($previousImage !== null && $previousImage !== $imagePath) {
@@ -356,13 +365,16 @@ function gamelab_devtest_join(PDO $db, array $viewer, int $projectId, string $ap
     $db->beginTransaction();
     try {
         $stmt = $db->prepare('
-            SELECT id, title, owner_google_sub, owner_email, status, recruited_count, target_count
+            SELECT id, title, owner_google_sub, owner_email, status, recruited_count, target_count, group_url
             FROM gamelab_devtest_projects WHERE id = ? LIMIT 1 FOR UPDATE
         ');
         $stmt->execute([$projectId]);
         $project = $stmt->fetch();
         if ($project === false || $project['status'] !== 'recruiting') {
             throw new RuntimeException('현재 테스터 모집 중인 앱만 신청할 수 있습니다.');
+        }
+        if (!empty($project['group_url'])) {
+            throw new RuntimeException('이 앱은 Google 그룹 가입 방식으로 참여해 주세요.');
         }
         if ((int)$project['recruited_count'] >= (int)$project['target_count']) {
             throw new RuntimeException('이 앱은 목표 모집 인원에 도달했습니다.');
