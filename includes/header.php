@@ -201,6 +201,7 @@ $scriptVersion = (string)(@filemtime(dirname(__DIR__) . '/assets/js/app.js') ?: 
     ></script>
 
 
+    <?php if (empty($disablePageAds)): ?>
     <!-- Google AdSense -->
 
     <script
@@ -208,6 +209,7 @@ $scriptVersion = (string)(@filemtime(dirname(__DIR__) . '/assets/js/app.js') ?: 
         src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3505785580107470"
         crossorigin="anonymous">
     </script>
+    <?php endif; ?>
 
 </head>
 
