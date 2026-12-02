@@ -402,6 +402,7 @@ require dirname(__DIR__) . '/includes/header.php';
             <div class="devtest-empty">현재 <?= e($tabNames[$tab]) ?> 앱이 없습니다.</div>
         <?php else: ?>
             <?php foreach ($projects as $project): ?>
+                <?php $usesStimpackGroup = strcasecmp(trim((string)$project['owner_email']), 'esotarsound@gmail.com') === 0; ?>
                 <article class="devtest-card<?= !empty($project['play_url']) ? ' has-play-qr' : '' ?>" id="devtest-project-<?= (int)$project['id'] ?>">
                     <?php if (!empty($project['image_path'])): ?>
                         <img class="devtest-cover" src="<?= e((string)$project['image_path']) ?>" alt="<?= e((string)$project['title']) ?> 대표 이미지" loading="lazy">
@@ -440,7 +441,9 @@ require dirname(__DIR__) . '/includes/header.php';
                             <a class="devtest-button muted" href="<?= e((string)$project['video_url']) ?>"
                                target="_blank" rel="noopener noreferrer">소개 영상</a>
                         <?php endif; ?>
-                        <?php if ($project['status'] === 'recruiting' && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])): ?>
+                        <?php if ($usesStimpackGroup && in_array($project['status'], ['recruiting', 'testing'], true)): ?>
+                             <button class="devtest-button primary" type="button" data-join-dialog="devtest-join-<?= (int)$project['id'] ?>">테스트 참여</button>
+                         <?php elseif ($project['status'] === 'recruiting' && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])): ?>
                             <?php if (isset($joinedProjectIds[(int)$project['id']])): ?>
                                 <?php if ($joinedProjectIds[(int)$project['id']] === 'owner_confirmed'): ?>
                                     <button class="devtest-button complete" type="button" disabled>오너 확인</button>
@@ -473,7 +476,22 @@ require dirname(__DIR__) . '/includes/header.php';
                             <?php endif; ?>
                         <?php endif; ?>
                     </div>
-                    <?php if ($project['status'] === 'recruiting'
+                    <?php if ($usesStimpackGroup && in_array($project['status'], ['recruiting', 'testing'], true)): ?>
+                        <dialog class="devtest-join-dialog" id="devtest-join-<?= (int)$project['id'] ?>">
+                            <h3>테스트 참여</h3>
+                            <p><strong><?= e((string)$project['title']) ?></strong> 비공개 테스트 참여 방법입니다.</p>
+                            <p>1. STIMPACK Google 그룹에 가입하세요. 최초 한 번만 가입하면 됩니다.</p>
+                            <p><a class="devtest-button primary" href="https://groups.google.com/g/stimpack-gamelab" target="_blank" rel="noopener noreferrer">Google 그룹 가입</a></p>
+                            <p>2. 그룹 가입에 사용한 Google 계정으로 해당 앱의 테스트에 참여하세요.</p>
+                            <?php if (!empty($project['play_url'])): ?>
+                                <p><a class="devtest-button primary" href="<?= e((string)$project['play_url']) ?>" target="_blank" rel="noopener noreferrer">Google Play 테스트 참여 / 설치</a></p>
+                            <?php else: ?>
+                                <p>앱의 테스트 링크가 아직 등록되지 않았습니다.</p>
+                            <?php endif; ?>
+                            <p class="devtest-note">그룹 가입만으로 앱 테스트 참여가 완료되지는 않습니다. 앱별 테스트 참여 및 설치가 필요합니다.</p>
+                            <div class="devtest-card-actions"><button class="devtest-button muted" type="button" data-close-dialog>닫기</button></div>
+                        </dialog>
+                    <?php elseif ($project['status'] === 'recruiting'
                         && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])
                         && !isset($joinedProjectIds[(int)$project['id']])
                         && (int)$project['recruited_count'] < (int)$project['target_count']): ?>
