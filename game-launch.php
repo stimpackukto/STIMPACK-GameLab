@@ -26,10 +26,10 @@ $settings = json_encode(['url'=>$target,'title'=>$title], JSON_HEX_TAG|JSON_HEX_
 
 if (strcasecmp($slug, 'poker') === 0) {
     $pageTitle = 'STIMPACK 포커 아카데미';
-    // Auto ads can overlay the interactive iframe. Keep this page ad-free
-    // until dedicated non-overlapping placements are approved.
-    $disablePageAds = true;
+    // Manual display units use the common AdSense loader. Exclude this URL
+    // from Auto ads in the AdSense console to prevent floating overlays.
     require __DIR__ . '/includes/header.php';
+    require_once __DIR__ . '/includes/web_ads.php';
     // Release the PHP session before the iframe calls the same-session profile API.
     if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
     ?>
@@ -53,13 +53,14 @@ if (strcasecmp($slug, 'poker') === 0) {
     <div class="poker-toolbar"><h1>STIMPACK 포커 아카데미</h1><div class="poker-actions"><a class="button secondary" href="/games/">게임 목록</a></div></div>
     <p class="poker-note">무료 포커 교육 게임 · 가상 칩만 사용 · 로그인 시 개인 플레이 기록 저장</p>
     <div id="poker-shell">
-      <aside class="poker-rail" aria-hidden="true"></aside>
+      <aside class="poker-rail" aria-label="왼쪽 광고"><?php stimpack_web_ad('left'); ?></aside>
       <section id="poker-stage" aria-label="포커 게임">
         <div id="notice" role="status"><div class="panel"><h1 id="heading">게임 실행 확인 중</h1><p id="detail">다른 STIMPACK 게임이 실행 중인지 확인합니다.</p><button id="retry" type="button" hidden>다시 확인</button><a href="/games/">게임 목록</a></div></div>
       </section>
-      <aside class="poker-rail" aria-hidden="true"></aside>
+      <aside class="poker-rail" aria-label="오른쪽 광고"><?php stimpack_web_ad('right'); ?></aside>
     </div>
     </section>
+    <?php stimpack_web_ads_init(); ?>
     <script>window.stimpackGameLaunch=<?= $settings ?>;</script>
     <script src="/assets/js/game-session.js?v=<?= (int)filemtime(__DIR__.'/assets/js/game-session.js') ?>"></script>
     <?php require __DIR__ . '/includes/footer.php'; ?>
