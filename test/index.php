@@ -30,13 +30,13 @@ $noticeText = [
 
 $formMode = '';
 $formProjectId = 0;
-$formValues = ['title' => '', 'description' => '', 'recruited_count' => '0', 'target_count' => '12', 'contact_email' => $viewer['email'] ?? '', 'video_url' => '', 'play_url' => '', 'image_path' => ''];
+$formValues = ['title' => '', 'description' => '', 'recruited_count' => '0', 'target_count' => '12', 'contact_email' => $viewer['email'] ?? '', 'video_url' => '', 'play_url' => '', 'group_url' => '', 'image_path' => ''];
 
 if ($viewer !== null) {
     try {
         $db = gamelab_db();
         // The DB migration is performed on the server before this page is deployed.
-        $db->query('SELECT id, contact_email, image_path, video_url, play_url FROM gamelab_devtest_projects LIMIT 0');
+        $db->query('SELECT id, contact_email, image_path, video_url, play_url, group_url FROM gamelab_devtest_projects LIMIT 0');
         $db->query('SELECT owner_google_sub FROM gamelab_devtest_active_owners LIMIT 0');
         $db->query('SELECT id, owner_confirmed_at, owner_confirm_token_hash FROM gamelab_devtest_applications LIMIT 0');
     } catch (Throwable $error) {
@@ -79,6 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'contact_email' => (string)($_POST['contact_email'] ?? ''),
                 'video_url' => (string)($_POST['video_url'] ?? ''),
                 'play_url' => (string)($_POST['play_url'] ?? ''),
+                'group_url' => (string)($_POST['group_url'] ?? ''),
                 'image_path' => '',
             ];
             $values = gamelab_devtest_form_values($_POST);
@@ -108,6 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'contact_email' => (string)($_POST['contact_email'] ?? ''),
                 'video_url' => (string)($_POST['video_url'] ?? ''),
                 'play_url' => (string)($_POST['play_url'] ?? ''),
+                'group_url' => (string)($_POST['group_url'] ?? ''),
                 'image_path' => '',
             ];
             $values = gamelab_devtest_form_values($_POST);
@@ -181,6 +183,7 @@ if ($viewer !== null && $databaseReady && $db instanceof PDO) {
                     'contact_email' => (string)$project['owner_email'],
                     'video_url' => (string)($project['video_url'] ?? ''),
                     'play_url' => (string)($project['play_url'] ?? ''),
+                    'group_url' => (string)($project['group_url'] ?? ''),
                     'image_path' => (string)($project['image_path'] ?? ''),
                 ];
             }
@@ -388,9 +391,14 @@ require dirname(__DIR__) . '/includes/header.php';
                     <div class="devtest-field">
                         <label for="devtest-play">Google Play 링크 (선택)</label>
                         <input id="devtest-play" name="play_url" type="url" maxlength="500" value="<?= e((string)$formValues['play_url']) ?>" placeholder="https://play.google.com/store/apps/details?id=...">
-                        <small>앱의 Google Play 주소나 공식 테스터 참여 링크를 등록하세요. 테스터 등록·승인은 앱 소유자가 직접 처리합니다.</small>
+                        <small>앱의 Google Play 주소나 공식 테스터 참여 링크를 등록하세요.</small>
                     </div>
                     <div class="devtest-card-actions">
+                        <div class="devtest-field" style="width:100%">
+                            <label for="devtest-group">Google 그룹 가입 주소 (선택)</label>
+                            <input id="devtest-group" name="group_url" type="url" maxlength="500" value="<?= e((string)$formValues['group_url']) ?>" placeholder="https://groups.google.com/g/그룹이름">
+                            <small>등록하면 그룹 가입 안내 방식으로 참여합니다. 비워두면 기존 이메일 신청 방식입니다.</small>
+                        </div>
                         <button class="devtest-button primary" type="submit"><?= $formMode === 'edit' ? '수정 저장' : '모집 중에 등록' ?></button>
                         <a class="devtest-button muted" href="/test/?tab=<?= e($tab) ?>#devtest-projects">취소</a>
                     </div>
@@ -441,7 +449,9 @@ require dirname(__DIR__) . '/includes/header.php';
                                target="_blank" rel="noopener noreferrer">소개 영상</a>
                         <?php endif; ?>
                         <?php if ($project['status'] === 'recruiting' && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])): ?>
-                            <?php if (isset($joinedProjectIds[(int)$project['id']])): ?>
+                            <?php if (!empty($project['group_url']) && (int)$project['recruited_count'] < (int)$project['target_count']): ?>
+                                <button class="devtest-button primary" type="button" data-join-dialog="devtest-join-<?= (int)$project['id'] ?>">테스트 참여</button>
+                            <?php elseif (isset($joinedProjectIds[(int)$project['id']])): ?>
                                 <?php if ($joinedProjectIds[(int)$project['id']] === 'owner_confirmed'): ?>
                                     <button class="devtest-button complete" type="button" disabled>오너 확인</button>
                                 <?php else: ?>
@@ -475,10 +485,19 @@ require dirname(__DIR__) . '/includes/header.php';
                     </div>
                     <?php if ($project['status'] === 'recruiting'
                         && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])
-                        && !isset($joinedProjectIds[(int)$project['id']])
+                        && (!empty($project['group_url']) || !isset($joinedProjectIds[(int)$project['id']]))
                         && (int)$project['recruited_count'] < (int)$project['target_count']): ?>
                         <dialog class="devtest-join-dialog" id="devtest-join-<?= (int)$project['id'] ?>">
-                            <h3>테스트 참여 신청</h3>
+                            <?php if (!empty($project['group_url'])): ?>
+                                <h3>테스트 참여</h3>
+                                <p>1. 앱 등록자가 지정한 Google 그룹에 가입하세요.</p>
+                                <p><a class="devtest-button primary" href="<?= e((string)$project['group_url']) ?>" target="_blank" rel="noopener noreferrer">Google 그룹 가입</a></p>
+                                <p>2. 같은 Google 계정으로 앱의 비공개 테스트에 참여하고 설치하세요.</p>
+                                <p><a class="devtest-button primary" href="<?= e((string)$project['play_url']) ?>" target="_blank" rel="noopener noreferrer">Google Play 테스트 참여 / 설치</a></p>
+                                <p class="devtest-note">그룹 가입만으로 테스트 참여가 완료되는 것은 아닙니다.</p>
+                                <button class="devtest-button muted" type="button" data-close-dialog>닫기</button>
+                            <?php else: ?>
+                            <h3>테스트 참여</h3>
                             <p><strong><?= e((string)$project['title']) ?></strong>에 테스트 참여 의사를 전달합니다.</p>
                             <form method="post" action="/test/">
                                 <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
@@ -495,6 +514,7 @@ require dirname(__DIR__) . '/includes/header.php';
                                     <button class="devtest-button primary" type="submit">참여 신청 전송</button>
                                 </div>
                             </form>
+                            <?php endif; ?>
                         </dialog>
                     <?php endif; ?>
                 </article>
