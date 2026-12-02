@@ -34,31 +34,35 @@ if (strcasecmp($slug, 'poker') === 0) {
     if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
     ?>
     <style>
-    html,body{width:100%;height:100%;margin:0;overflow:hidden}
-    body{display:flex;flex-direction:column;height:100dvh;min-height:0}
-    body>.site-header{flex:none}
-    body>main{display:flex;flex:1;min-height:0;flex-direction:column;padding:0;margin:0;max-width:none;width:100%}
-    .poker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#102338;border-bottom:1px solid #38536d;flex:none}
-    .poker-toolbar a{color:#e6eef9;font-size:14px;text-decoration:none;border:1px solid #38536d;border-radius:8px;padding:6px 12px}
-    #poker-shell{display:flex;flex:1;min-height:0;min-width:0;width:100%;gap:0;padding:8px;box-sizing:border-box}
-    #poker-stage{position:relative;flex:1;min-width:0;min-height:0;background:#080808;overflow:hidden;border-radius:8px}
+    .poker-page{width:min(calc(100% - 24px),1440px);margin:24px auto 32px}
+    .poker-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .poker-toolbar h1{font-size:24px;margin:0}
+    .poker-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .poker-note{font-size:13px;color:#a5d8f0;margin-bottom:16px}
+    #poker-shell{display:grid;grid-template-columns:160px minmax(0,1fr) 160px;gap:20px;align-items:start}
+    .poker-rail{width:160px;min-height:600px}
+    #poker-stage{position:relative;min-width:0;width:100%;height:clamp(600px,calc(100vh - 180px),1000px);background:#080808;overflow:hidden}
     #game-frame{position:absolute;inset:0;display:block;border:0;width:100%;height:100%;box-sizing:border-box}
     #notice{position:absolute;inset:0;display:grid;place-items:center;padding:20px}
     #notice[hidden],#game-frame[hidden]{display:none}
     #notice .panel{max-width:460px;background:#102338;border:1px solid #38536d;border-radius:16px;padding:24px;text-align:center}
     #notice button,#notice a{color:#e6eef9}
-    @media(max-width:700px){#poker-shell{padding:0;gap:0}#poker-stage{border-radius:0}.poker-toolbar{padding:6px 10px;font-size:13px}}
+    @media(max-width:1180px),(pointer:coarse){#poker-shell{grid-template-columns:minmax(0,1fr)}.poker-rail{display:none}#poker-stage{height:calc(100dvh - 120px);min-height:320px}}
     </style>
-    <div class="poker-toolbar"><strong>STIMPACK 포커 아카데미</strong><a href="/games/">게임 종료</a></div>
+    <section class="poker-page">
+    <div class="poker-toolbar"><h1>STIMPACK 포커 아카데미</h1><div class="poker-actions"><a class="button secondary" href="/games/">게임 목록</a></div></div>
+    <p class="poker-note">무료 포커 교육 게임 · 가상 칩만 사용 · 로그인 시 개인 플레이 기록 저장</p>
     <div id="poker-shell">
+      <aside class="poker-rail" aria-hidden="true"></aside>
       <section id="poker-stage" aria-label="포커 게임">
         <div id="notice" role="status"><div class="panel"><h1 id="heading">게임 실행 확인 중</h1><p id="detail">다른 STIMPACK 게임이 실행 중인지 확인합니다.</p><button id="retry" type="button" hidden>다시 확인</button><a href="/games/">게임 목록</a></div></div>
       </section>
+      <aside class="poker-rail" aria-hidden="true"></aside>
     </div>
-    </main>
+    </section>
     <script>window.stimpackGameLaunch=<?= $settings ?>;</script>
     <script src="/assets/js/game-session.js?v=<?= (int)filemtime(__DIR__.'/assets/js/game-session.js') ?>"></script>
-    </body></html>
+    <?php require __DIR__ . '/includes/footer.php'; ?>
     <?php
     exit;
 }
