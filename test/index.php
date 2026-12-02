@@ -30,7 +30,7 @@ $noticeText = [
 
 $formMode = '';
 $formProjectId = 0;
-$formValues = ['title' => '', 'description' => '', 'recruited_count' => '0', 'target_count' => '12', 'contact_email' => $viewer['email'] ?? '', 'video_url' => '', 'play_url' => '', 'group_url' => '', 'image_path' => ''];
+$formValues = ['title' => '', 'description' => '', 'recruited_count' => '0', 'target_count' => '12', 'contact_email' => $viewer['email'] ?? '', 'video_url' => '', 'play_url' => '', 'group_url' => '', 'participation_mode' => 'group', 'image_path' => ''];
 
 if ($viewer !== null) {
     try {
@@ -80,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'video_url' => (string)($_POST['video_url'] ?? ''),
                 'play_url' => (string)($_POST['play_url'] ?? ''),
                 'group_url' => (string)($_POST['group_url'] ?? ''),
+                'participation_mode' => (string)($_POST['participation_mode'] ?? ''),
                 'image_path' => '',
             ];
             $values = gamelab_devtest_form_values($_POST);
@@ -110,6 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'video_url' => (string)($_POST['video_url'] ?? ''),
                 'play_url' => (string)($_POST['play_url'] ?? ''),
                 'group_url' => (string)($_POST['group_url'] ?? ''),
+                'participation_mode' => (string)($_POST['participation_mode'] ?? ''),
                 'image_path' => '',
             ];
             $values = gamelab_devtest_form_values($_POST);
@@ -184,6 +186,7 @@ if ($viewer !== null && $databaseReady && $db instanceof PDO) {
                     'video_url' => (string)($project['video_url'] ?? ''),
                     'play_url' => (string)($project['play_url'] ?? ''),
                     'group_url' => (string)($project['group_url'] ?? ''),
+                    'participation_mode' => empty($project['group_url']) ? 'email' : 'group',
                     'image_path' => (string)($project['image_path'] ?? ''),
                 ];
             }
@@ -247,7 +250,8 @@ require dirname(__DIR__) . '/includes/header.php';
 .devtest-field label{font-weight:750;color:#e2f0fa}
 .devtest-field input,.devtest-field textarea{display:block;width:100%;background:#061626;color:#fff;border:1px solid #356585;padding:12px;border-radius:9px;font:inherit}
 .devtest-field input:focus,.devtest-field textarea:focus{outline:2px solid #159bdd;outline-offset:1px}
-.devtest-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.devtest-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.devtest-mode-options{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px}.devtest-mode-options label{display:flex;align-items:center;gap:8px;border:1px solid #2b648d;border-radius:8px;padding:12px;cursor:pointer}.devtest-mode-options input[type=radio]{width:auto;margin:0;accent-color:#129ee8}.devtest-field[hidden]{display:none!important}
 .devtest-form-grid.media{grid-template-columns:repeat(2,minmax(0,1fr))}
 .devtest-field small{font-size:12px;color:#9bbbd1;line-height:1.5}
 .devtest-cover{width:210px;max-width:35%;aspect-ratio:4/3;object-fit:cover;float:right;margin:0 0 12px 20px;border-radius:10px;border:1px solid #356585}
@@ -366,11 +370,6 @@ require dirname(__DIR__) . '/includes/header.php';
                             <label for="devtest-target">목표 모집 인원</label>
                             <input id="devtest-target" name="target_count" type="number" min="1" max="100000" required value="<?= e((string)$formValues['target_count']) ?>">
                         </div>
-                        <div class="devtest-field">
-                            <label for="devtest-contact">테스터 신청 알림 이메일 (Google 인증)</label>
-                            <input id="devtest-contact" name="contact_email" type="email" required readonly maxlength="254" value="<?= e((string)$formValues['contact_email']) ?>">
-                            <small>앱 등록 때 인증된 구글 이메일로 참여 신청을 전달합니다. 임의로 변경할 수 없습니다.</small>
-                        </div>
                     </div>
                     <div class="devtest-form-grid media">
                         <div class="devtest-field">
@@ -393,12 +392,22 @@ require dirname(__DIR__) . '/includes/header.php';
                         <input id="devtest-play" name="play_url" type="url" maxlength="500" value="<?= e((string)$formValues['play_url']) ?>" placeholder="https://play.google.com/store/apps/details?id=...">
                         <small>앱의 Google Play 주소나 공식 테스터 참여 링크를 등록하세요.</small>
                     </div>
-                    <div class="devtest-card-actions">
-                        <div class="devtest-field" style="width:100%">
-                            <label for="devtest-group">Google 그룹 가입 주소 (선택)</label>
-                            <input id="devtest-group" name="group_url" type="url" maxlength="500" value="<?= e((string)$formValues['group_url']) ?>" placeholder="https://groups.google.com/g/그룹이름">
-                            <small>등록하면 그룹 가입 안내 방식으로 참여합니다. 비워두면 기존 이메일 신청 방식입니다.</small>
+                    <div class="devtest-field">
+                        <label>테스터 참여 방식 (필수)</label>
+                        <div class="devtest-mode-options" role="group" aria-label="테스터 참여 방식">
+                            <label><input type="radio" name="participation_mode" value="group" required <?= $formValues['participation_mode'] === 'group' ? 'checked' : '' ?>> Google 그룹 가입</label>
+                            <label><input type="radio" name="participation_mode" value="email" required <?= $formValues['participation_mode'] === 'email' ? 'checked' : '' ?>> 이메일 신청</label>
                         </div>
+                    </div>
+                    <div class="devtest-field" id="devtest-group-field" <?= $formValues['participation_mode'] === 'email' ? 'hidden' : '' ?>>
+                        <label for="devtest-group">Google 그룹 가입 주소 (필수)</label>
+                        <input id="devtest-group" name="group_url" type="url" maxlength="500" value="<?= e((string)$formValues['group_url']) ?>" placeholder="https://groups.google.com/g/그룹이름" <?= $formValues['participation_mode'] === 'group' ? 'required' : 'disabled' ?>>
+                        <small>테스터가 이 그룹에 가입한 뒤 Google Play 테스트에 참여합니다. Google Play 링크도 등록해 주세요.</small>
+                    </div>
+                    <div class="devtest-field" id="devtest-email-note" <?= $formValues['participation_mode'] === 'email' ? '' : 'hidden' ?>>
+                        <small>테스터의 참여 신청은 앱 등록자의 Google 인증 이메일로 자동 전달됩니다. 별도 이메일 입력은 필요 없습니다.</small>
+                    </div>
+                    <div class="devtest-card-actions">
                         <button class="devtest-button primary" type="submit"><?= $formMode === 'edit' ? '수정 저장' : '모집 중에 등록' ?></button>
                         <a class="devtest-button muted" href="/test/?tab=<?= e($tab) ?>#devtest-projects">취소</a>
                     </div>
@@ -525,6 +534,25 @@ require dirname(__DIR__) . '/includes/header.php';
 </section>
 <script src="/assets/js/vendor/qrcode.min.js" defer></script>
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modes = document.querySelectorAll('input[name="participation_mode"]');
+    const groupField = document.getElementById('devtest-group-field');
+    const groupInput = document.getElementById('devtest-group');
+    const emailNote = document.getElementById('devtest-email-note');
+    const playInput = document.getElementById('devtest-play');
+    if (groupField && groupInput && emailNote && playInput) {
+        const syncMode = function () {
+            const group = document.querySelector('input[name="participation_mode"]:checked')?.value === 'group';
+            groupField.hidden = !group;
+            groupInput.disabled = !group;
+            groupInput.required = group;
+            playInput.required = group;
+            emailNote.hidden = group;
+        };
+        modes.forEach(function (mode) { mode.addEventListener('change', syncMode); });
+        syncMode();
+    }
+});
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof QRCode !== 'function') return;
     document.querySelectorAll('.devtest-play-qr-code[data-qr-url]').forEach(function (target) {
