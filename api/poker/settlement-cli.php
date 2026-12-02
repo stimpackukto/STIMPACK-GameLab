@@ -10,8 +10,8 @@ try {
     $in = json_decode($raw,true,32,JSON_THROW_ON_ERROR);
     $id = $in['matchId'] ?? '';
     $op = $in['action'] ?? '';
-    if (!is_string($id) || !preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D',$id)) throw new RuntimeException('invalid_match');
-    if (!in_array($op,['reserve','settle','refund'],true)) throw new RuntimeException('invalid_action');
+    if ($op !== 'recover' && (!is_string($id) || !preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D',$id))) throw new RuntimeException('invalid_match');
+    if (!in_array($op,['reserve','settle','refund','record_winner','recover'],true)) throw new RuntimeException('invalid_action');
     $db = gamelab_db();
     $db->beginTransaction();
     $query = function(string $sql,array $args=[]) use ($db): PDOStatement {
@@ -21,6 +21,29 @@ try {
     $ledger=function(string $sub,string $key,string $type,int $delta,int $balance) use ($query): void {
         $query('INSERT INTO poker_mp_ledger (google_sub,event_key,event_type,delta,balance_after) VALUES (?,?,?,?,?)',[$sub,$key,$type,$delta,$balance]);
     };
+    if ($op==='recover') {
+        // Run only while the single game server is stopped or before accepting traffic.
+        $matches=$query("SELECT match_id,buy_in,winner_sub FROM poker_mp_matches WHERE status='reserved' ORDER BY match_id LIMIT 20 FOR UPDATE")->fetchAll();
+        foreach($matches as $m) {
+            $mid=$m['match_id'];
+            $players=$query('SELECT google_sub FROM poker_mp_match_players WHERE match_id=? ORDER BY google_sub',[$mid])->fetchAll(PDO::FETCH_COLUMN);
+            $winner=$m['winner_sub'];
+            if(count($players)<2 || ($winner!==null && !in_array($winner,$players,true))) throw new RuntimeException('match_conflict');
+            $action=$winner===null?'refund':'settle';
+            foreach($players as $sub) {
+                $wallet=$query('SELECT chips FROM poker_mp_wallets WHERE google_sub=? FOR UPDATE',[$sub])->fetch();
+                if(!$wallet) throw new RuntimeException('match_conflict');
+                $delta=$winner===null?(int)$m['buy_in']:($sub===$winner?(int)$m['buy_in']*count($players):0);
+                $balance=(int)$wallet['chips']+$delta;
+                if($delta) $query('UPDATE poker_mp_wallets SET chips=? WHERE google_sub=?',[$balance,$sub]);
+                $ledger($sub,$mid.':'.$action,$action,$delta,$balance);
+            }
+            $query('UPDATE poker_mp_matches SET status=? WHERE match_id=?',[$winner===null?'refunded':'settled',$mid]);
+        }
+        $db->commit();
+        echo json_encode(['ok'=>true,'recovered'=>count($matches)],JSON_THROW_ON_ERROR)."\n";
+        exit;
+    }
     if ($op==='reserve') {
         $buy=$in['buyIn']??null; $players=$in['players']??null;
         if (!is_int($buy)||$buy<1||$buy>1000000||!is_array($players)||count($players)<2||count($players)>8) throw new RuntimeException('invalid_reservation');
@@ -49,8 +72,18 @@ try {
         $match=$query('SELECT * FROM poker_mp_matches WHERE match_id=? FOR UPDATE',[$id])->fetch();
         if(!$match) throw new RuntimeException('unknown_match');
         $players=$query('SELECT google_sub FROM poker_mp_match_players WHERE match_id=? ORDER BY google_sub',[$id])->fetchAll(PDO::FETCH_COLUMN);
-        $winner=$op==='settle'?($in['winner']??null):null;
-        if($op==='settle' && (!is_string($winner)||!in_array($winner,$players,true))) throw new RuntimeException('invalid_winner');
+        $winner=in_array($op,['settle','record_winner'],true)?($in['winner']??null):null;
+        if(in_array($op,['settle','record_winner'],true) && (!is_string($winner)||!in_array($winner,$players,true))) throw new RuntimeException('invalid_winner');
+        if ($op==='record_winner') {
+            if (!in_array($match['status'],['reserved','settled'],true) ||
+                ($match['winner_sub']!==null && $match['winner_sub']!==$winner) ||
+                ($match['status']==='settled' && $match['winner_sub']!==$winner)) throw new RuntimeException('match_conflict');
+            if($match['status']==='reserved') $query('UPDATE poker_mp_matches SET winner_sub=? WHERE match_id=?',[$winner,$id]);
+            $db->commit();
+            echo json_encode(['ok'=>true],JSON_THROW_ON_ERROR)."\n";
+            exit;
+        }
+        if ($match['winner_sub']!==null && ($op==='refund' || $match['winner_sub']!==$winner)) throw new RuntimeException('match_conflict');
         $status=$op==='settle'?'settled':'refunded';
         if($match['status']===$status) {
             if($op==='settle' && $match['winner_sub']!==$winner) throw new RuntimeException('match_conflict');
