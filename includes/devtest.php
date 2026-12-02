@@ -93,7 +93,14 @@ function gamelab_devtest_form_values(array $input): array
             }
         }
     }
-    $groupUrl = trim((string)($input['group_url'] ?? ''));
+    $mode = (string)($input['participation_mode'] ?? '');
+    if (!in_array($mode, ['group', 'email'], true)) {
+        throw new RuntimeException('테스터 참여 방식을 선택해 주세요.');
+    }
+    $groupUrl = $mode === 'group' ? trim((string)($input['group_url'] ?? '')) : '';
+    if ($mode === 'group' && $groupUrl === '') {
+        throw new RuntimeException('Google 그룹 가입 주소를 입력해 주세요.');
+    }
     if ($groupUrl !== '' && !preg_match('~^https://groups\.google\.com/g/([a-zA-Z0-9][a-zA-Z0-9._-]{0,199})/?$~D', $groupUrl, $groupMatch)) {
         throw new RuntimeException('Google 그룹 주소는 https://groups.google.com/g/그룹이름 형식으로 입력해 주세요.');
     }
