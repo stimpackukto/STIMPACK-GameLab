@@ -37,7 +37,7 @@ try {
                 $query('INSERT INTO poker_mp_wallets (google_sub,chips,refill_day) VALUES (?,200,?) ON DUPLICATE KEY UPDATE google_sub=google_sub',[$sub,$day]);
                 $wallet=$query('SELECT chips FROM poker_mp_wallets WHERE google_sub=? FOR UPDATE',[$sub])->fetch();
                 if(!$query("SELECT id FROM poker_mp_ledger WHERE google_sub=? AND event_key='initial'",[$sub])->fetch()) $ledger($sub,'initial','initial',200,200);
-                if($query("SELECT p.match_id FROM poker_mp_match_players p JOIN poker_mp_matches m ON m.match_id=p.match_id WHERE p.google_sub=? AND m.status='reserved' LIMIT 1",[$sub])->fetch()) throw new RuntimeException('already_reserved');
+                if($query("SELECT p.match_id FROM poker_mp_match_players p JOIN poker_mp_matches m ON m.match_id=p.match_id WHERE p.google_sub=? AND m.status='reserved' LIMIT 1 FOR UPDATE",[$sub])->fetch()) throw new RuntimeException('already_reserved');
                 $balance=(int)$wallet['chips'];
                 if($balance<$buy) throw new RuntimeException('insufficient_chips');
                 $query('UPDATE poker_mp_wallets SET chips=? WHERE google_sub=?',[$balance-$buy,$sub]);
