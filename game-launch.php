@@ -26,26 +26,27 @@ $settings = json_encode(['url'=>$target,'title'=>$title], JSON_HEX_TAG|JSON_HEX_
 
 if (strcasecmp($slug, 'poker') === 0) {
     $pageTitle = 'STIMPACK 포커 아카데미';
+    // Auto ads can overlay the interactive iframe. Keep this page ad-free
+    // until dedicated non-overlapping placements are approved.
+    $disablePageAds = true;
     require __DIR__ . '/includes/header.php';
     // Release the PHP session before the iframe calls the same-session profile API.
     if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
     ?>
     <style>
-    html,body{height:100%;margin:0;overflow:hidden}
-    body{display:flex;flex-direction:column}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden}
+    body{display:flex;flex-direction:column;height:100dvh;min-height:0}
     body>.site-header{flex:none}
     body>main{display:flex;flex:1;min-height:0;flex-direction:column;padding:0;margin:0;max-width:none;width:100%}
     .poker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#102338;border-bottom:1px solid #38536d;flex:none}
     .poker-toolbar a{color:#e6eef9;font-size:14px;text-decoration:none;border:1px solid #38536d;border-radius:8px;padding:6px 12px}
-    #poker-shell{display:flex;flex:1;min-height:0;gap:12px;padding:8px;box-sizing:border-box}
+    #poker-shell{display:flex;flex:1;min-height:0;min-width:0;width:100%;gap:0;padding:8px;box-sizing:border-box}
     #poker-stage{position:relative;flex:1;min-width:0;min-height:0;background:#080808;overflow:hidden;border-radius:8px}
-    #game-frame{display:block;border:0;width:100%;height:100%}
+    #game-frame{position:absolute;inset:0;display:block;border:0;width:100%;height:100%;box-sizing:border-box}
     #notice{position:absolute;inset:0;display:grid;place-items:center;padding:20px}
     #notice[hidden],#game-frame[hidden]{display:none}
     #notice .panel{max-width:460px;background:#102338;border:1px solid #38536d;border-radius:16px;padding:24px;text-align:center}
     #notice button,#notice a{color:#e6eef9}
-    .poker-ad{display:none;width:160px;flex:0 0 160px}
-    @media(min-width:1450px) and (min-height:760px) and (hover:hover) and (pointer:fine){.poker-ad{display:block}}
     @media(max-width:700px){#poker-shell{padding:0;gap:0}#poker-stage{border-radius:0}.poker-toolbar{padding:6px 10px;font-size:13px}}
     </style>
     <div class="poker-toolbar"><strong>STIMPACK 포커 아카데미</strong><a href="/games/">게임 종료</a></div>
