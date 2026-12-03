@@ -505,7 +505,7 @@ function gamelab_devtest_confirm_token(PDO $db, int $applicationId, string $toke
     $db->beginTransaction();
     try {
         $stmt = $db->prepare('
-            SELECT owner_confirm_token_hash, owner_confirmed_at
+            SELECT project_id, owner_confirm_token_hash, owner_confirmed_at
             FROM gamelab_devtest_applications
             WHERE id = ? LIMIT 1 FOR UPDATE
         ');
@@ -525,6 +525,17 @@ function gamelab_devtest_confirm_token(PDO $db, int $applicationId, string $toke
                 WHERE id = ? AND owner_confirmed_at IS NULL
             ');
             $update->execute([$applicationId]);
+            if ($update->rowCount() !== 1) {
+                throw new RuntimeException('오너 확인을 기록하지 못했습니다. 다시 시도해 주세요.');
+            }
+            // Count each newly confirmed email application once, atomically.
+            // Completed projects remain immutable; pending confirmations can still be acknowledged.
+            $increment = $db->prepare('
+                UPDATE gamelab_devtest_projects
+                SET recruited_count = recruited_count + 1
+                WHERE id = ? AND status IN (\'recruiting\', \'testing\')
+            ');
+            $increment->execute([(int)$application['project_id']]);
         }
         $db->commit();
         return $isNew;
