@@ -32,7 +32,7 @@ $formMode = '';
 $formProjectId = 0;
 $formValues = ['title' => '', 'description' => '', 'recruited_count' => '0', 'target_count' => '12', 'contact_email' => $viewer['email'] ?? '', 'video_url' => '', 'play_url' => '', 'group_url' => '', 'participation_mode' => 'group', 'image_path' => ''];
 
-if ($viewer !== null) {
+{
     try {
         $db = gamelab_db();
         // The DB migration is performed on the server before this page is deployed.
@@ -149,11 +149,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if ($viewer !== null && $databaseReady && $db instanceof PDO) {
+if ($databaseReady && $db instanceof PDO) {
     try {
         $counts = gamelab_devtest_counts($db);
-        $active = gamelab_devtest_active($db, $viewer['sub']);
         $projects = gamelab_devtest_list($db, $tab);
+        if ($viewer !== null) {
+        $active = gamelab_devtest_active($db, $viewer['sub']);
         $joinStmt = $db->prepare('SELECT project_id, owner_confirmed_at FROM gamelab_devtest_applications WHERE applicant_google_sub = ?');
         $joinStmt->execute([$viewer['sub']]);
         $joinedProjectIds = [];
@@ -190,6 +191,7 @@ if ($viewer !== null && $databaseReady && $db instanceof PDO) {
                     'image_path' => (string)($project['image_path'] ?? ''),
                 ];
             }
+        }
         }
     } catch (RuntimeException $error) {
         $errorText = $error->getMessage();
@@ -283,7 +285,7 @@ require dirname(__DIR__) . '/includes/header.php';
     <div class="container">
         <p class="section-kicker">PRIVATE DEVELOPMENT TEST</p>
         <h1>비공개 개발테스트</h1>
-        <p>STIMPACK GAME LAB 자체 테스트 프로젝트를 등록하고, 모집부터 완료까지 관리합니다.</p>
+        <p>개발자와 테스터가 함께하는 공간입니다. 앱 테스트 모집부터 완료까지 진행 현황을 확인할 수 있습니다.</p>
     </div>
 </section>
 
@@ -313,11 +315,12 @@ require dirname(__DIR__) . '/includes/header.php';
 
     <?php if ($viewer === null): ?>
         <div class="notice-box">
-            <b>Google 로그인 후 이용할 수 있습니다.</b>
-            <p>앱 등록, 프로젝트 조회, 모집 인원 수정과 상태 변경은 구글 인증 사용자에게만 제공됩니다.</p>
+            <b>테스트 모집 및 진행 현황은 누구나 볼 수 있습니다.</b>
+            <p>앱 등록과 테스트 참여 신청은 Google 로그인 후 이용할 수 있습니다. 계정당 진행 중인 앱은 1개만 등록할 수 있습니다.</p>
             <a class="devtest-button primary" href="/auth/google_login.php?return=%2Ftest%2F">Google 로그인</a>
         </div>
-    <?php elseif (!$databaseReady): ?>
+    <?php endif; ?>
+    <?php if (!$databaseReady): ?>
         <div class="devtest-alert" role="alert">
             개발테스트 DB가 준비되지 않았습니다. 관리자는 sql/20261127_devtest_projects.sql, sql/20261127_devtest_media.sql, sql/20261127_devtest_applications.sql, sql/20261127_devtest_google_play.sql 적용 여부를 확인해 주세요.
         </div>
@@ -335,7 +338,7 @@ require dirname(__DIR__) . '/includes/header.php';
 
         <div class="devtest-actions">
             <h2><?= e($tabNames[$tab]) ?> <small style="font-size:15px;color:#80accb;">(<?= number_format($counts[$tab]) ?>)</small></h2>
-            <?php if ($tab === 'recruiting' && $active === null && $formMode !== 'create'): ?>
+            <?php if ($viewer !== null && $tab === 'recruiting' && $active === null && $formMode !== 'create'): ?>
                 <a class="devtest-button primary" href="/test/?tab=recruiting&new=1#project-form">+ 앱 등록</a>
             <?php endif; ?>
         </div>
@@ -343,7 +346,7 @@ require dirname(__DIR__) . '/includes/header.php';
             <p class="devtest-note">현재 모집 인원은 앱 등록자가 입력하고 관리하는 숫자입니다. 실제 계정 참여 자동 집계 기능은 아직 포함하지 않았습니다.</p>
         <?php endif; ?>
 
-        <?php if ($formMode !== ''): ?>
+        <?php if ($viewer !== null && $formMode !== ''): ?>
             <div class="devtest-form" id="project-form">
                 <h3><?= $formMode === 'edit' ? '앱 정보 수정' : '모집할 앱 등록' ?></h3>
                 <form method="post" enctype="multipart/form-data" action="/test/?tab=<?= e($tab) ?>#project-form">
@@ -457,7 +460,13 @@ require dirname(__DIR__) . '/includes/header.php';
                             <a class="devtest-button muted" href="<?= e((string)$project['video_url']) ?>"
                                target="_blank" rel="noopener noreferrer">소개 영상</a>
                         <?php endif; ?>
-                        <?php if ($project['status'] === 'recruiting' && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])): ?>
+                        <?php if ($viewer === null && $project['status'] === 'recruiting'): ?>
+                            <?php if ((int)$project['recruited_count'] >= (int)$project['target_count']): ?>
+                                <button class="devtest-button muted" type="button" disabled>모집 마감</button>
+                            <?php else: ?>
+                                <button class="devtest-button primary" type="button" data-join-dialog="devtest-login-dialog">테스트 참여</button>
+                            <?php endif; ?>
+                        <?php elseif ($viewer !== null && $project['status'] === 'recruiting' && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])): ?>
                             <?php if (!empty($project['group_url']) && (int)$project['recruited_count'] < (int)$project['target_count']): ?>
                                 <button class="devtest-button primary" type="button" data-join-dialog="devtest-join-<?= (int)$project['id'] ?>">테스트 참여</button>
                             <?php elseif (isset($joinedProjectIds[(int)$project['id']])): ?>
@@ -472,7 +481,7 @@ require dirname(__DIR__) . '/includes/header.php';
                                 <button class="devtest-button primary" type="button" data-join-dialog="devtest-join-<?= (int)$project['id'] ?>">테스트 참여</button>
                             <?php endif; ?>
                         <?php endif; ?>
-                        <?php if (hash_equals((string)$project['owner_google_sub'], $viewer['sub']) && $project['status'] !== 'completed'): ?>
+                        <?php if ($viewer !== null && hash_equals((string)$project['owner_google_sub'], $viewer['sub']) && $project['status'] !== 'completed'): ?>
                             <a class="devtest-button muted"
                                href="/test/?tab=<?= e($tab) ?>&edit=<?= (int)$project['id'] ?>#project-form">정보·모집 인원 수정</a>
                             <?php if ($project['status'] === 'recruiting'): ?>
@@ -492,7 +501,7 @@ require dirname(__DIR__) . '/includes/header.php';
                             <?php endif; ?>
                         <?php endif; ?>
                     </div>
-                    <?php if ($project['status'] === 'recruiting'
+                    <?php if ($viewer !== null && $project['status'] === 'recruiting'
                         && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])
                         && (!empty($project['group_url']) || !isset($joinedProjectIds[(int)$project['id']]))
                         && (int)$project['recruited_count'] < (int)$project['target_count']): ?>
@@ -529,6 +538,16 @@ require dirname(__DIR__) . '/includes/header.php';
                 </article>
             <?php endforeach; ?>
         <?php endif; ?>
+    <?php endif; ?>
+    <?php if ($viewer === null): ?>
+        <dialog class="devtest-join-dialog" id="devtest-login-dialog">
+            <h3>Google 로그인 안내</h3>
+            <p>테스트에 참여하려면 Google 계정으로 로그인해 주세요.</p>
+            <div class="devtest-card-actions">
+                <button class="devtest-button muted" type="button" data-close-dialog>취소</button>
+                <a class="devtest-button primary" href="/auth/google_login.php?return=%2Ftest%2F">Google 로그인</a>
+            </div>
+        </dialog>
     <?php endif; ?>
 </div>
 </section>
