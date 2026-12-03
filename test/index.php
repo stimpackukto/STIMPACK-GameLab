@@ -7,13 +7,13 @@ require_once dirname(__DIR__) . '/includes/devtest.php';
 
 $pageTitle = '비공개 개발테스트';
 $viewer = gamelab_devtest_user();
-$validTabs = ['recruiting', 'testing', 'completed'];
-$tab = (string)($_GET['tab'] ?? 'recruiting');
+$validTabs = ['progress', 'completed'];
+$tab = (string)($_GET['tab'] ?? 'progress');
 if (!in_array($tab, $validTabs, true)) {
-    $tab = 'recruiting';
+    $tab = 'progress';
 }
-$tabNames = ['recruiting' => '모집 중', 'testing' => '테스트 중', 'completed' => '완료'];
-$counts = ['recruiting' => 0, 'testing' => 0, 'completed' => 0];
+$tabNames = ['progress' => '진행 중', 'recruiting' => '모집 중', 'testing' => '테스트 중', 'completed' => '완료'];
+$counts = ['progress' => 0, 'recruiting' => 0, 'testing' => 0, 'completed' => 0];
 $projects = [];
 $active = null;
 $joinedProjectIds = [];
@@ -23,7 +23,7 @@ $errorText = '';
 $noticeText = [
     'created' => '앱이 모집 중 목록에 등록되었습니다.',
     'edited' => '등록 정보가 수정되었습니다.',
-    'started' => '앱이 테스트 중 목록으로 이동했습니다.',
+    'started' => '앱 상태가 테스트 중으로 변경되었습니다.',
     'completed' => '테스트 완료로 처리했습니다. 이제 새 앱을 등록할 수 있습니다.',
     'joined' => '테스트 참여 신청이 접수되어 앱 등록자에게 이메일 발송을 요청했습니다.',
 ][(string)($_GET['saved'] ?? '')] ?? '';
@@ -60,7 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $action = (string)($_POST['action'] ?? '');
-    $postTab = (string)($_POST['tab'] ?? 'recruiting');
+    $postTab = (string)($_POST['tab'] ?? 'progress');
+    if (in_array($postTab, ['recruiting', 'testing'], true)) $postTab = 'progress';
     if (in_array($postTab, $validTabs, true)) {
         $tab = $postTab;
     }
@@ -88,13 +89,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $values['image_path'] = $uploadedImagePath;
             gamelab_devtest_create($db, $viewer, $values);
             $uploadedImagePath = null;
-            header('Location: /test/?tab=recruiting&saved=created#devtest-projects', true, 303);
+            header('Location: /test/?tab=progress&saved=created#devtest-projects', true, 303);
             exit;
         }
         $id = gamelab_devtest_number($_POST['project_id'] ?? '', '앱 ID', 1, 100000000);
         if ($action === 'join') {
             gamelab_devtest_join($db, $viewer, $id, (string)($_POST['applicant_email'] ?? ''));
-            header('Location: /test/?tab=recruiting&saved=joined#devtest-projects', true, 303);
+            header('Location: /test/?tab=progress&saved=joined#devtest-projects', true, 303);
             exit;
         }
         if ($action === 'edit') {
@@ -128,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($action === 'start') {
             gamelab_devtest_transition($db, $viewer, $id, 'start');
-            header('Location: /test/?tab=testing&saved=started#devtest-projects', true, 303);
+            header('Location: /test/?tab=progress&saved=started#devtest-projects', true, 303);
             exit;
         }
         if ($action === 'complete') {
@@ -152,7 +153,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($databaseReady && $db instanceof PDO) {
     try {
         $counts = gamelab_devtest_counts($db);
-        $projects = gamelab_devtest_list($db, $tab);
+        $counts['progress'] = $counts['recruiting'] + $counts['testing'];
+        $loadProjects = static function (string $selected) use ($db): array {
+            if ($selected === 'completed') return gamelab_devtest_list($db, 'completed');
+            return array_merge(gamelab_devtest_list($db, 'recruiting'), gamelab_devtest_list($db, 'testing'));
+        };
+        $projects = $loadProjects($tab);
         if ($viewer !== null) {
         $active = gamelab_devtest_active($db, $viewer['sub']);
         $joinStmt = $db->prepare('SELECT project_id, owner_confirmed_at FROM gamelab_devtest_applications WHERE applicant_google_sub = ?');
@@ -174,8 +180,8 @@ if ($databaseReady && $db instanceof PDO) {
                 if ($project['status'] === 'completed') {
                     throw new RuntimeException('완료된 앱은 수정할 수 없습니다.');
                 }
-                $tab = (string)$project['status'];
-                $projects = gamelab_devtest_list($db, $tab);
+                $tab = 'progress';
+                $projects = $loadProjects($tab);
                 $formMode = 'edit';
                 $formProjectId = $requestedId;
                 $formValues = [
@@ -209,7 +215,8 @@ require dirname(__DIR__) . '/includes/header.php';
 .devtest-hero .section-kicker{color:#a8caed;letter-spacing:1.7px}
 .devtest-hero h1{font-size:42px;line-height:1.25;margin:12px 0 18px}
 .devtest-intro{margin-bottom:24px}
-.devtest-tabs{margin-bottom:26px}
+.devtest-tabs{margin-bottom:26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:520px){.devtest-tabs{grid-template-columns:1fr}}
 .devtest-tab{position:relative;color:inherit}
 .devtest-tab.is-selected{border-color:#16b5fb;box-shadow:0 0 0 1px rgba(19,185,255,.2);background:#0d2a43}
 .devtest-tab .devtest-count{margin-left:auto;color:#8ed5ff;font-size:17px;font-weight:800;white-space:nowrap}
@@ -297,10 +304,9 @@ require dirname(__DIR__) . '/includes/header.php';
         <p class="devtest-note">Google Play의 테스트 참여·설치·평점·리뷰 및 보상과는 연동하지 않는 홈페이지 자체 관리 기능입니다.</p>
     </div>
 
-    <nav class="simple-card-grid three devtest-tabs" aria-label="개발테스트 단계">
+    <nav class="simple-card-grid devtest-tabs" aria-label="개발테스트 단계">
         <?php foreach ([
-            'recruiting' => ['👥', '모집 중', '테스터 모집 프로젝트'],
-            'testing' => ['🧪', '테스트 중', '진행 중인 테스트 프로젝트'],
+            'progress' => ['🧪', '진행 중', '테스터 모집 및 테스트 진행 프로젝트'],
             'completed' => ['🏁', '완료', '완료된 프로젝트 기록'],
         ] as $key => $item): ?>
             <a class="simple-card devtest-tab<?= $tab === $key ? ' is-selected' : '' ?>"
@@ -338,12 +344,12 @@ require dirname(__DIR__) . '/includes/header.php';
 
         <div class="devtest-actions">
             <h2><?= e($tabNames[$tab]) ?> <small style="font-size:15px;color:#80accb;">(<?= number_format($counts[$tab]) ?>)</small></h2>
-            <?php if ($viewer !== null && $tab === 'recruiting' && $active === null && $formMode !== 'create'): ?>
-                <a class="devtest-button primary" href="/test/?tab=recruiting&new=1#project-form">+ 앱 등록</a>
+            <?php if ($viewer !== null && $tab === 'progress' && $active === null && $formMode !== 'create'): ?>
+                <a class="devtest-button primary" href="/test/?tab=progress&new=1#project-form">+ 앱 등록</a>
             <?php endif; ?>
         </div>
-        <?php if ($tab === 'recruiting'): ?>
-            <p class="devtest-note">현재 모집 인원은 앱 등록자가 입력하고 관리하는 숫자입니다. 실제 계정 참여 자동 집계 기능은 아직 포함하지 않았습니다.</p>
+        <?php if ($tab === 'progress'): ?>
+            <p class="devtest-note">이메일 방식은 오너 확인 시 모집 인원이 자동 증가하며, Google 그룹 방식은 앱 등록자가 직접 관리합니다.</p>
         <?php endif; ?>
 
         <?php if ($viewer !== null && $formMode !== ''): ?>
@@ -437,6 +443,7 @@ require dirname(__DIR__) . '/includes/header.php';
                     <?php endif; ?>
                     <h3><?= e((string)$project['title']) ?></h3>
                     <div class="devtest-meta">
+                        <span style="font-weight:700;color:#8ed5ff"><?= e($tabNames[(string)$project['status']] ?? '') ?></span>
                         <span>현재 모집 <?= number_format((int)$project['recruited_count']) ?>명 / 목표 <?= number_format((int)$project['target_count']) ?>명</span>
                         <span>등록일 <?= e(substr((string)$project['created_at'], 0, 10)) ?></span>
                         <?php if ($project['started_at'] !== null): ?>
