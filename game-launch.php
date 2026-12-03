@@ -47,14 +47,23 @@ if (strcasecmp($slug, 'poker') === 0) {
     #notice[hidden],#game-frame[hidden]{display:none}
     #notice .panel{max-width:460px;background:#102338;border:1px solid #38536d;border-radius:16px;padding:24px;text-align:center}
     #notice button,#notice a{color:#e6eef9}
+    #poker-fullscreen{display:none}
+    #poker-fullscreen-exit{display:none}
+    #poker-stage:fullscreen,#poker-stage.poker-expanded{width:100%;height:100%;min-height:0;max-height:none;background:#080808}
+    #poker-stage.poker-expanded{position:fixed;inset:0;z-index:2147483000;height:100dvh}
+    html.poker-expanded,html.poker-expanded body{overflow:hidden}
+    #poker-stage:fullscreen #game-frame,#poker-stage.poker-expanded #game-frame{top:48px;height:calc(100% - 48px)}
+    #poker-stage:fullscreen #poker-fullscreen-exit,#poker-stage.poker-expanded #poker-fullscreen-exit{display:block;position:absolute;top:4px;right:8px;z-index:5;min-height:40px}
+    @media(max-width:768px),(pointer:coarse){#poker-fullscreen{display:inline-flex;align-items:center}}
     @media(max-width:1180px),(pointer:coarse){#poker-shell{grid-template-columns:minmax(0,1fr)}.poker-rail{display:none}#poker-stage{height:calc(100dvh - 120px);min-height:320px}}
     </style>
     <section class="poker-page">
-    <div class="poker-toolbar"><h1>STIMPACK 포커 아카데미</h1><div class="poker-actions"><a class="button secondary" href="/games/">게임 목록</a></div></div>
+    <div class="poker-toolbar"><h1>STIMPACK 포커 아카데미</h1><div class="poker-actions"><a class="button secondary" href="/games/">게임 목록</a><button class="button secondary" id="poker-fullscreen" type="button" aria-pressed="false">전체화면</button></div></div>
     <p class="poker-note">무료 포커 교육 게임 · 가상 칩만 사용 · 로그인 시 개인 플레이 기록 저장</p>
     <div id="poker-shell">
       <aside class="poker-rail" aria-label="왼쪽 광고"><?php stimpack_web_ad('left'); ?></aside>
       <section id="poker-stage" aria-label="포커 게임">
+        <button class="button secondary" id="poker-fullscreen-exit" type="button">전체화면 종료</button>
         <div id="notice" role="status"><div class="panel"><h1 id="heading">게임 실행 확인 중</h1><p id="detail">다른 STIMPACK 게임이 실행 중인지 확인합니다.</p><button id="retry" type="button" hidden>다시 확인</button><a href="/games/">게임 목록</a></div></div>
       </section>
       <aside class="poker-rail" aria-label="오른쪽 광고"><?php stimpack_web_ad('right'); ?></aside>
@@ -63,6 +72,45 @@ if (strcasecmp($slug, 'poker') === 0) {
     <?php stimpack_web_ads_init(); ?>
     <script>window.stimpackGameLaunch=<?= $settings ?>;</script>
     <script src="/assets/js/game-session.js?v=<?= (int)filemtime(__DIR__.'/assets/js/game-session.js') ?>"></script>
+    <script>
+    (() => {
+        const stage = document.getElementById('poker-stage');
+        const enter = document.getElementById('poker-fullscreen');
+        const exit = document.getElementById('poker-fullscreen-exit');
+        const expanded = () => document.fullscreenElement === stage || stage.classList.contains('poker-expanded');
+        const sync = () => {
+            enter.setAttribute('aria-pressed', String(expanded()));
+            enter.textContent = expanded() ? '전체화면 종료' : '전체화면';
+        };
+        const close = async () => {
+            if (document.fullscreenElement === stage && document.exitFullscreen) {
+                try { await document.exitFullscreen(); } catch (_) { return; }
+            }
+            stage.classList.remove('poker-expanded');
+            document.documentElement.classList.remove('poker-expanded');
+            sync();
+        };
+        enter.addEventListener('click', async () => {
+            if (expanded()) { await close(); return; }
+            if (!document.getElementById('game-frame')) return;
+            if (stage.requestFullscreen && document.fullscreenEnabled) {
+                try { await stage.requestFullscreen(); sync(); return; } catch (_) {}
+            }
+            // iPhone and other browsers without element fullscreen: expand in place.
+            stage.classList.add('poker-expanded');
+            document.documentElement.classList.add('poker-expanded');
+            sync();
+        });
+        exit.addEventListener('click', close);
+        document.addEventListener('fullscreenchange', sync);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && expanded()) void close(); });
+        window.addEventListener('pagehide', () => {
+            stage.classList.remove('poker-expanded');
+            document.documentElement.classList.remove('poker-expanded');
+            sync();
+        });
+    })();
+    </script>
     <?php require __DIR__ . '/includes/footer.php'; ?>
     <?php
     exit;
