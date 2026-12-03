@@ -11,6 +11,7 @@
     const detail = document.getElementById("detail");
     const retry = document.getElementById("retry");
     let frame = null, release = null, acquiring = false, generation = 0, active = true;
+    let pokerGuestKey = null;
     function show(title, message, canRetry) {
         heading.textContent = title; detail.textContent = message;
         retry.hidden = !canRetry; notice.hidden = false;
@@ -19,6 +20,7 @@
         generation++;
         active = false;
         if (frame) { frame.remove(); frame = null; }
+        if (pokerGuestKey) { try { sessionStorage.removeItem(pokerGuestKey); } catch (_) {} pokerGuestKey = null; }
         if (release) { release(); release = null; }
         acquiring = false;
     }
@@ -74,7 +76,18 @@
                     release = resolve;
                     frame = document.createElement("iframe");
                     frame.id="game-frame"; frame.title=cfg.title;
-                    frame.allow="fullscreen; autoplay"; frame.allowFullscreen=true;
+                    frame.allow="fullscreen; autoplay";
+                    if (slug(current) === "poker") {
+                        // New launch = new guest identity; internal iframe navigations retain it.
+                        try {
+                            for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                                const key = sessionStorage.key(i);
+                                if (key && key.startsWith("stimpack.poker.guest.")) sessionStorage.removeItem(key);
+                            }
+                            frame.name = "stimpack-poker-" + crypto.randomUUID();
+                            pokerGuestKey = "stimpack.poker.guest." + frame.name;
+                        } catch (_) {}
+                    }
                     frame.addEventListener("load",attachNavigation);
                     frame.src=cfg.url+location.hash;
                     (document.getElementById("poker-stage") || document.body).appendChild(frame);
