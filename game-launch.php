@@ -25,6 +25,8 @@ foreach (catalog_load('game') as $item) {
 $settings = json_encode(['url'=>$target,'title'=>$title], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE);
 
 if (strcasecmp($slug, 'poker') === 0) {
+    // The same URL serves a wrapper for document navigation and raw HTML for an iframe.
+    header('Vary: Sec-Fetch-Dest', false);
     $pageTitle = 'STIMPACK 포커 아카데미';
     // Manual display units use the common AdSense loader. Exclude this URL
     // from Auto ads in the AdSense console to prevent floating overlays.
