@@ -259,6 +259,7 @@ function gamelab_devtest_create(PDO $db, array $user, array $values): void
             VALUES (?, ?)
         ');
         $lock->execute([$user['sub'], $projectId]);
+        gamelab_devtest_consume_credit($db, $user['sub'], $projectId);
         $db->commit();
     } catch (Throwable $error) {
         if ($db->inTransaction()) {
@@ -377,13 +378,10 @@ function gamelab_devtest_join(PDO $db, array $viewer, int $projectId, string $ap
         ');
         $stmt->execute([$projectId]);
         $project = $stmt->fetch();
-        if ($project === false || $project['status'] !== 'recruiting') {
-            throw new RuntimeException('현재 테스터 모집 중인 앱만 신청할 수 있습니다.');
+        if ($project === false || !in_array($project['status'], ['recruiting', 'testing'], true)) {
+            throw new RuntimeException('현재 진행 중인 앱만 신청할 수 있습니다.');
         }
-        if (!empty($project['group_url'])) {
-            throw new RuntimeException('이 앱은 Google 그룹 가입 방식으로 참여해 주세요.');
-        }
-        if ((int)$project['recruited_count'] >= (int)$project['target_count']) {
+        if (empty($project['group_url']) && (int)$project['recruited_count'] >= (int)$project['target_count']) {
             throw new RuntimeException('이 앱은 목표 모집 인원에 도달했습니다.');
         }
         if (hash_equals((string)$project['owner_google_sub'], (string)$viewer['sub'])) {
@@ -435,7 +433,7 @@ function gamelab_devtest_join(PDO $db, array $viewer, int $projectId, string $ap
         . "이메일 하단의 오너 확인 링크를 열면 로그인 없이 신청 확인이 기록됩니다.\n"
         . $confirmUrl . "\n\n"
         . "이 메일은 STIMPACK 인증 SMTP 계정에서 발송되었습니다.\n"
-        . "오너 확인은 신청서 확인만 뜻하며 Google Play 테스터 등록/설치를 자동 처리하지 않습니다.\n"
+        . "실제 홈페이지 상호 테스트 참여를 확인한 경우에만 오너 확인을 눌러 주세요. 확인 1회는 홈페이지 앱 등록 권한 1회가 됩니다. Google Play 등록/설치와는 별개입니다.\n"
         . "신청자에게 위 이메일로 참여 방법을 안내해 주세요.\n";
     $escTitle = htmlspecialchars($safeTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $escEmail = htmlspecialchars($applicantEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -447,10 +445,10 @@ function gamelab_devtest_join(PDO $db, array $viewer, int $projectId, string $ap
         . '<p><strong>앱:</strong> ' . $escTitle . '<br>'
         . '<strong>테스트 참여 희망 이메일:</strong> ' . $escEmail . '<br>'
         . '<strong>신청일시:</strong> ' . date('Y-m-d H:i:s') . '</p>'
-        . '<p>신청 이메일을 확인한 뒤 아래 버튼을 눌러 주세요.</p>'
+        . '<p>참여자와 테스트 진행 여부를 확인한 뒤 아래 버튼을 눌러 주세요. 확인 시 홈페이지 앱 등록 권한 1회가 부여됩니다.</p>'
         . '<p style="margin:24px 0"><a href="' . $escConfirmUrl
         . '" style="display:inline-block;background:#028be3;color:#fff;padding:12px 24px;border-radius:9px;text-decoration:none;font-weight:bold">오너 확인</a></p>'
-        . '<p style="color:#526a7a;font-size:13px">이메일 링크로 신청 확인 시간만 기록됩니다. '
+        . '<p style="color:#526a7a;font-size:13px">확인 시 홈페이지 참여 실적이 기록됩니다. '
         . 'Google Play 테스터 등록이나 앱 설치는 자동으로 처리되지 않습니다.</p>'
         . '<p style="color:#526a7a;font-size:12px;overflow-wrap:anywhere">버튼이 열리지 않으면 주소를 복사하세요: '
         . '<a href="' . $escConfirmUrl . '">' . $escConfirmUrl . '</a></p>'
@@ -533,7 +531,7 @@ function gamelab_devtest_confirm_token(PDO $db, int $applicationId, string $toke
             $increment = $db->prepare('
                 UPDATE gamelab_devtest_projects
                 SET recruited_count = recruited_count + 1
-                WHERE id = ? AND status IN (\'recruiting\', \'testing\')
+                WHERE id = ? AND group_url IS NULL AND status IN (\'recruiting\', \'testing\')
             ');
             $increment->execute([(int)$application['project_id']]);
         }
@@ -543,6 +541,90 @@ function gamelab_devtest_confirm_token(PDO $db, int $applicationId, string $toke
         if ($db->inTransaction()) {
             $db->rollBack();
         }
+        throw $error;
+    }
+}
+
+/** A confirmed application can fund exactly one registration. */
+function gamelab_devtest_available_credits(PDO $db, string $sub): int
+{
+    $stmt = $db->prepare('SELECT COUNT(*) FROM gamelab_devtest_applications a
+        JOIN gamelab_devtest_projects p ON p.id = a.project_id
+        LEFT JOIN gamelab_devtest_registration_uses u ON u.application_id = a.id
+        WHERE a.applicant_google_sub = ? AND p.owner_google_sub <> a.applicant_google_sub
+          AND a.owner_confirmed_at IS NOT NULL AND u.application_id IS NULL');
+    $stmt->execute([$sub]);
+    return (int)$stmt->fetchColumn();
+}
+
+function gamelab_devtest_consume_credit(PDO $db, string $sub, int $projectId): void
+{
+    // Called inside create() transaction, after the unique active-owner lock.
+    $stmt = $db->prepare('SELECT a.id FROM gamelab_devtest_applications a
+        JOIN gamelab_devtest_projects p ON p.id = a.project_id
+        LEFT JOIN gamelab_devtest_registration_uses u ON u.application_id = a.id
+        WHERE a.applicant_google_sub = ? AND p.owner_google_sub <> a.applicant_google_sub
+          AND a.owner_confirmed_at IS NOT NULL AND u.application_id IS NULL
+        ORDER BY a.id LIMIT 1 FOR UPDATE');
+    $stmt->execute([$sub]);
+    $id = $stmt->fetchColumn();
+    if ($id === false) {
+        throw new RuntimeException('등록 권한이 없습니다. 다른 앱 테스트에 참여하고 오너 확인을 받아 주세요.');
+    }
+    $insert = $db->prepare('INSERT INTO gamelab_devtest_registration_uses (application_id, registered_project_id) VALUES (?, ?)');
+    $insert->execute([(int)$id, $projectId]);
+}
+
+function gamelab_devtest_review_text(mixed $value, bool $allowEmpty = false): string
+{
+    if (!is_string($value)) throw new RuntimeException('의견을 올바르게 입력해 주세요.');
+    $body = trim($value);
+    $length = function_exists('mb_strlen') ? mb_strlen($body, 'UTF-8') : strlen($body);
+    if ((!$allowEmpty && $length < 1) || $length > 2000) {
+        throw new RuntimeException('의견은 1~2000자로 입력해 주세요.');
+    }
+    return $body;
+}
+
+function gamelab_devtest_reviews(PDO $db, int $projectId): array
+{
+    $stmt = $db->prepare('SELECT id, author_google_sub, body, owner_reply, created_at, updated_at, replied_at
+        FROM gamelab_devtest_reviews WHERE project_id = ? ORDER BY id DESC LIMIT 100');
+    $stmt->execute([$projectId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function gamelab_devtest_review_action(PDO $db, array $viewer, int $projectId, string $action, array $input): void
+{
+    $db->beginTransaction();
+    try {
+        $stmt = $db->prepare('SELECT owner_google_sub FROM gamelab_devtest_projects WHERE id = ? FOR UPDATE');
+        $stmt->execute([$projectId]);
+        $owner = $stmt->fetchColumn();
+        if ($owner === false) throw new RuntimeException('앱을 찾을 수 없습니다.');
+        $isOwner = hash_equals((string)$owner, $viewer['sub']);
+        if ($action === 'review_save') {
+            if ($isOwner) throw new RuntimeException('내 앱에는 리뷰 대신 개발자 답글을 작성해 주세요.');
+            $body = gamelab_devtest_review_text($input['body'] ?? '');
+            $stmt = $db->prepare('INSERT INTO gamelab_devtest_reviews (project_id, author_google_sub, body)
+                VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE body = VALUES(body)');
+            $stmt->execute([$projectId, $viewer['sub'], $body]);
+        } elseif ($action === 'review_delete') {
+            $stmt = $db->prepare('DELETE FROM gamelab_devtest_reviews WHERE project_id = ? AND author_google_sub = ?');
+            $stmt->execute([$projectId, $viewer['sub']]);
+        } elseif ($action === 'review_reply') {
+            if (!$isOwner) throw new RuntimeException('앱 소유자만 답글을 작성할 수 있습니다.');
+            $reviewId = gamelab_devtest_number($input['review_id'] ?? '', '리뷰 ID', 1, 100000000);
+            $body = gamelab_devtest_review_text($input['body'] ?? '', true);
+            $stmt = $db->prepare('UPDATE gamelab_devtest_reviews SET owner_reply = ?, replied_at = ?
+                WHERE id = ? AND project_id = ?');
+            $stmt->execute([$body === '' ? null : $body, $body === '' ? null : date('Y-m-d H:i:s'), $reviewId, $projectId]);
+        } else {
+            throw new RuntimeException('지원하지 않는 리뷰 작업입니다.');
+        }
+        $db->commit();
+    } catch (Throwable $error) {
+        if ($db->inTransaction()) $db->rollBack();
         throw $error;
     }
 }
