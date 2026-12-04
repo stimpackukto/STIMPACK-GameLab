@@ -26,9 +26,12 @@ $noticeText = [
     'edited' => '등록 정보가 수정되었습니다.',
     'started' => '앱 상태가 테스트 중으로 변경되었습니다.',
     'completed' => '테스트 완료로 처리했습니다. 등록 권한이 있으면 새 앱을 등록할 수 있습니다.',
+    'feedback_sent' => '앱 소유자에게 피드백 이메일을 발송했습니다.',
     'joined' => '테스트 참여 신청이 접수되어 앱 등록자에게 이메일 발송을 요청했습니다.',
 ][(string)($_GET['saved'] ?? '')] ?? '';
 
+$feedbackProjectId = 0;
+$feedbackBody = '';
 $formMode = '';
 $formProjectId = 0;
 $formValues = ['title' => '', 'description' => '', 'recruited_count' => '0', 'target_count' => '12', 'contact_email' => $viewer['email'] ?? '', 'video_url' => '', 'play_url' => '', 'group_url' => '', 'participation_mode' => 'group', 'image_path' => ''];
@@ -41,7 +44,7 @@ $formValues = ['title' => '', 'description' => '', 'recruited_count' => '0', 'ta
         $db->query('SELECT owner_google_sub FROM gamelab_devtest_active_owners LIMIT 0');
         $db->query('SELECT id, owner_confirmed_at, owner_confirm_token_hash FROM gamelab_devtest_applications LIMIT 0');
         $db->query('SELECT application_id FROM gamelab_devtest_registration_uses LIMIT 0');
-        $db->query('SELECT id FROM gamelab_devtest_reviews LIMIT 0');
+        $db->query('SELECT id FROM gamelab_devtest_feedback_mail LIMIT 0');
     } catch (Throwable $error) {
         $databaseReady = false;
         error_log('[GAME LAB DEVTEST] database initialization check failed: ' . $error->getMessage());
@@ -99,9 +102,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         $id = gamelab_devtest_number($_POST['project_id'] ?? '', '앱 ID', 1, 100000000);
-        if (in_array($action, ['review_save', 'review_delete', 'review_reply'], true)) {
-            gamelab_devtest_review_action($db, $viewer, $id, $action, $_POST);
-            header('Location: /test/?tab=' . rawurlencode($tab) . '&review=' . $id . '#devtest-review-' . $id, true, 303);
+        if ($action === 'feedback_send') {
+            $feedbackProjectId = $id;
+            $feedbackBody = is_string($_POST['body'] ?? null) ? $_POST['body'] : '';
+            gamelab_devtest_send_feedback($db, $viewer, $id, $feedbackBody);
+            header('Location: /test/?tab=' . rawurlencode($tab) . '&saved=feedback_sent#devtest-projects', true, 303);
             exit;
         }
         if ($action === 'join') {
@@ -343,14 +348,14 @@ require dirname(__DIR__) . '/includes/header.php';
                 <li>앱 소유자의 참여 확인을 받으면 앱 등록 권한 1회가 부여됩니다.</li>
                 <li>등록 권한 1회를 사용해 내 앱 1개를 등록하세요. 계정당 진행 중인 앱은 1개만 등록할 수 있습니다.</li>
             </ol>
-            <p class="devtest-note">각 앱의 테스트 피드백에서 오류와 개선 의견을 공유할 수 있습니다. 피드백 작성은 로그인 후 가능하며 등록 권한과는 무관합니다.</p>
+            <p class="devtest-note">각 앱의 피드백 보내기 버튼으로 오류와 개선 의견을 앱 소유자에게 이메일로 전달할 수 있습니다. 피드백은 공개되지 않으며 등록 권한과는 무관합니다.</p>
             <p class="devtest-note">Google Play 테스트 등록 및 설치는 별도로 진행해야 합니다.</p>
             <a class="devtest-button primary" href="/auth/google_login.php?return=%2Ftest%2F">Google 로그인</a>
         </div>
     <?php endif; ?>
     <?php if (!$databaseReady): ?>
         <div class="devtest-alert" role="alert">
-            개발테스트 DB가 준비되지 않았습니다. 관리자는 sql/20261127_devtest_projects.sql, sql/20261127_devtest_media.sql, sql/20261127_devtest_applications.sql, sql/20261127_devtest_google_play.sql, sql/20261205_devtest_reciprocity.sql 적용 여부를 확인해 주세요.
+            개발테스트 DB가 준비되지 않았습니다. 관리자는 sql/20261127_devtest_projects.sql, sql/20261127_devtest_media.sql, sql/20261127_devtest_applications.sql, sql/20261127_devtest_google_play.sql, sql/20261205_devtest_reciprocity.sql, sql/20261205_devtest_feedback_mail.sql 적용 여부를 확인해 주세요.
         </div>
     <?php else: ?>
         <div id="devtest-projects"></div>
@@ -396,7 +401,7 @@ require dirname(__DIR__) . '/includes/header.php';
                             <li>등록 후 참여 신청을 확인하고 실제 테스트 방법을 안내하세요.</li>
                             <li>테스트를 마치면 완료 처리하세요. 계정당 진행 중인 앱은 1개만 등록 가능합니다.</li>
                         </ol>
-                        <p class="devtest-note">다른 앱 오너 확인 1회당 앱 등록 권한 1회가 부여되며, 앱 등록 시 1회 차감됩니다. 피드백 작성은 선택 사항입니다.</p>
+                        <p class="devtest-note">다른 앱 오너 확인 1회당 앱 등록 권한 1회가 부여되며, 앱 등록 시 1회 차감됩니다. 피드백은 선택 사항이며 앱 소유자에게 이메일로만 전달됩니다.</p>
                         <p class="devtest-note">Google Play 테스트 등록·설치·평점·리뷰는 홈페이지와 별도로 관리됩니다.</p>
                     </div>
                 <?php endif; ?>
@@ -531,6 +536,11 @@ require dirname(__DIR__) . '/includes/header.php';
                                 <button class="devtest-button primary" type="button" data-join-dialog="devtest-join-<?= (int)$project['id'] ?>">테스트 참여</button>
                             <?php endif; ?>
                         <?php endif; ?>
+                        <?php if ($viewer === null): ?>
+                            <button class="devtest-button muted" type="button" data-join-dialog="devtest-login-dialog">피드백 보내기</button>
+                        <?php elseif (!hash_equals((string)$project['owner_google_sub'], $viewer['sub'])): ?>
+                            <button class="devtest-button muted" type="button" data-join-dialog="devtest-feedback-<?= (int)$project['id'] ?>">피드백 보내기</button>
+                        <?php endif; ?>
                         <?php if ($viewer !== null && hash_equals((string)$project['owner_google_sub'], $viewer['sub']) && $project['status'] !== 'completed'): ?>
                             <a class="devtest-button muted"
                                href="/test/?tab=<?= e($tab) ?>&edit=<?= (int)$project['id'] ?>#project-form">정보·모집 인원 수정</a>
@@ -593,61 +603,30 @@ require dirname(__DIR__) . '/includes/header.php';
                         </dialog>
                     <?php endif; ?>
 
-                    <?php
-                    $reviewRows = gamelab_devtest_reviews($db, (int)$project['id']);
-                    $isReviewOwner = $viewer !== null && hash_equals((string)$project['owner_google_sub'], $viewer['sub']);
-                    $myReview = $viewer !== null && !$isReviewOwner
-                        ? gamelab_devtest_my_review($db, (int)$project['id'], $viewer['sub']) : null;
-                    ?>
-                    <?php if ($reviewRows || ($viewer !== null && !$isReviewOwner)): ?>
-                    <details class="devtest-account devtest-reviews" id="devtest-review-<?= (int)$project['id'] ?>" <?= (int)($_GET['review'] ?? 0) === (int)$project['id'] ? 'open' : '' ?>>
-                        <summary style="cursor:pointer;font-weight:800"><?= $reviewRows ? '테스트 피드백 (' . count($reviewRows) . (count($reviewRows) === 100 ? '+' : '') . ')' : '테스트 피드백 남기기' ?></summary>
-                        <p class="devtest-note">앱 오류 및 개선 의견을 자유롭게 공유해 주세요. Google Play 리뷰와 무관하며 등록 권한을 부여하지 않습니다.</p>
-                        <?php if ($viewer !== null && !$isReviewOwner): ?>
-                            <form method="post" action="/test/?tab=<?= e($tab) ?>">
+                    <?php if ($viewer !== null && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])): ?>
+                        <dialog class="devtest-join-dialog" id="devtest-feedback-<?= (int)$project['id'] ?>">
+                            <h3>피드백 보내기</h3>
+                            <p><strong><?= e((string)$project['title']) ?></strong>의 앱 오류 및 개선 의견을 작성해 주세요.</p>
+                            <form method="post" action="/test/" data-feedback-form>
                                 <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
-                                <input type="hidden" name="action" value="review_save">
+                                <input type="hidden" name="action" value="feedback_send">
                                 <input type="hidden" name="tab" value="<?= e($tab) ?>">
                                 <input type="hidden" name="project_id" value="<?= (int)$project['id'] ?>">
-                                <div class="devtest-field"><label for="review-body-<?= (int)$project['id'] ?>">내 테스트 피드백 (이메일 등 개인정보 입력 금지)</label>
-                                <textarea id="review-body-<?= (int)$project['id'] ?>" name="body" rows="3" maxlength="2000" required><?= e((string)($myReview['body'] ?? '')) ?></textarea></div>
-                                <button class="devtest-button primary" type="submit"><?= $myReview === null ? '피드백 등록' : '피드백 수정' ?></button>
-                            </form>
-                            <?php if ($myReview !== null): ?>
-                            <form method="post" action="/test/" onsubmit="return confirm('피드백을 삭제할까요?');" style="margin-top:8px">
-                                <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
-                                <input type="hidden" name="action" value="review_delete">
-                                <input type="hidden" name="tab" value="<?= e($tab) ?>">
-                                <input type="hidden" name="project_id" value="<?= (int)$project['id'] ?>">
-                                <button class="devtest-button muted" type="submit">내 피드백 삭제</button>
-                            </form>
-                            <?php endif; ?>
-                        <?php elseif ($viewer === null): ?>
-                            <a class="devtest-button muted" href="/auth/google_login.php?return=%2Ftest%2F">로그인 후 피드백 작성</a>
-                        <?php endif; ?>
-                        <?php foreach ($reviewRows as $reviewRow): ?>
-                            <div style="border-top:1px solid #2c5776;margin-top:14px;padding-top:12px">
-                                <strong>테스터 #<?= (int)$reviewRow['id'] ?></strong>
-                                <span class="devtest-note"><?= e((string)$reviewRow['created_at']) ?></span>
-                                <p><?= e((string)$reviewRow['body']) ?></p>
-                                <?php if ($reviewRow['owner_reply'] !== null): ?>
-                                    <div class="devtest-account"><strong>개발자 답글</strong><p><?= e((string)$reviewRow['owner_reply']) ?></p></div>
+                                <div class="devtest-field">
+                                    <label for="feedback-body-<?= (int)$project['id'] ?>">피드백 내용</label>
+                                    <textarea id="feedback-body-<?= (int)$project['id'] ?>" name="body" rows="6" maxlength="2000" required placeholder="발견한 오류나 개선할 점을 적어 주세요."><?= $feedbackProjectId === (int)$project['id'] ? e($feedbackBody) : '' ?></textarea>
+                                    <small>내용은 앱 소유자의 인증 이메일로만 발송됩니다. 홈페이지에는 공개되지 않으며 발신자의 이메일은 자동 제공하지 않습니다. 개인정보는 입력하지 마세요.</small>
+                                    <small>같은 앱에는 10분에 1회, 전체 24시간에 최대 10회 전송할 수 있습니다.</small>
+                                </div>
+                                <?php if ($feedbackProjectId === (int)$project['id'] && $errorText !== ''): ?>
+                                    <p class="devtest-alert" role="alert"><?= e($errorText) ?></p>
                                 <?php endif; ?>
-                                <?php if ($isReviewOwner): ?>
-                                    <form method="post" action="/test/">
-                                        <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
-                                        <input type="hidden" name="action" value="review_reply">
-                                        <input type="hidden" name="tab" value="<?= e($tab) ?>">
-                                        <input type="hidden" name="project_id" value="<?= (int)$project['id'] ?>">
-                                        <input type="hidden" name="review_id" value="<?= (int)$reviewRow['id'] ?>">
-                                        <div class="devtest-field"><label for="reply-<?= (int)$reviewRow['id'] ?>">개발자 답글 (빈 내용으로 저장하면 삭제)</label>
-                                        <textarea id="reply-<?= (int)$reviewRow['id'] ?>" name="body" rows="2" maxlength="2000"><?= e((string)($reviewRow['owner_reply'] ?? '')) ?></textarea></div>
-                                        <button class="devtest-button muted" type="submit">답글 저장</button>
-                                    </form>
-                                <?php endif; ?>
-                            </div>
-                        <?php endforeach; ?>
-                    </details>
+                                <div class="devtest-card-actions">
+                                    <button class="devtest-button muted" type="button" data-close-dialog>취소</button>
+                                    <button class="devtest-button primary" type="submit">이메일 보내기</button>
+                                </div>
+                            </form>
+                        </dialog>
                     <?php endif; ?>
                 </article>
             <?php endforeach; ?>
@@ -656,7 +635,7 @@ require dirname(__DIR__) . '/includes/header.php';
     <?php if ($viewer === null): ?>
         <dialog class="devtest-join-dialog" id="devtest-login-dialog">
             <h3>Google 로그인 안내</h3>
-            <p>테스트에 참여하려면 Google 계정으로 로그인해 주세요.</p>
+            <p>테스트 참여 및 피드백 전송은 Google 계정으로 로그인한 후 이용할 수 있습니다.</p>
             <div class="devtest-card-actions">
                 <button class="devtest-button muted" type="button" data-close-dialog>취소</button>
                 <a class="devtest-button primary" href="/auth/google_login.php?return=%2Ftest%2F">Google 로그인</a>
@@ -702,6 +681,22 @@ document.addEventListener('DOMContentLoaded', function () {
             // Keep the Google Play link clickable even when QR generation fails.
             console.error('Devtest Play QR generation failed', error);
         }
+    });
+});
+document.addEventListener('DOMContentLoaded', function () {
+    const failedId = <?= (int)$feedbackProjectId ?>;
+    if (failedId) {
+        const dialog = document.getElementById('devtest-feedback-' + failedId);
+        if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+    }
+    document.querySelectorAll('form[data-feedback-form]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            const submit = form.querySelector('button[type="submit"]');
+            if (submit) {
+                submit.disabled = true;
+                submit.textContent = '전송 중…';
+            }
+        });
     });
 });
 document.addEventListener('click', function (event) {
