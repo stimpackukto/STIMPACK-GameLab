@@ -586,53 +586,72 @@ function gamelab_devtest_review_text(mixed $value, bool $allowEmpty = false): st
     return $body;
 }
 
-function gamelab_devtest_reviews(PDO $db, int $projectId): array
+
+/**
+ * Private feedback only. No public reviews, no registration credit, and no
+ * sender email disclosure. The recipient is the app's verified owner.
+ */
+function gamelab_devtest_send_feedback(PDO $db, array $viewer, int $projectId, mixed $input): void
 {
-    $stmt = $db->prepare('SELECT id, author_google_sub, body, owner_reply, created_at, updated_at, replied_at
-        FROM gamelab_devtest_reviews WHERE project_id = ? ORDER BY id DESC LIMIT 100');
+    $body = gamelab_devtest_review_text($input);
+    $stmt = $db->prepare('SELECT title, owner_google_sub, owner_email FROM gamelab_devtest_projects WHERE id = ?');
     $stmt->execute([$projectId]);
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
-
-function gamelab_devtest_review_action(PDO $db, array $viewer, int $projectId, string $action, array $input): void
-{
-    $db->beginTransaction();
-    try {
-        $stmt = $db->prepare('SELECT owner_google_sub FROM gamelab_devtest_projects WHERE id = ? FOR UPDATE');
-        $stmt->execute([$projectId]);
-        $owner = $stmt->fetchColumn();
-        if ($owner === false) throw new RuntimeException('앱을 찾을 수 없습니다.');
-        $isOwner = hash_equals((string)$owner, $viewer['sub']);
-        if ($action === 'review_save') {
-            if ($isOwner) throw new RuntimeException('내 앱에는 리뷰 대신 개발자 답글을 작성해 주세요.');
-            $body = gamelab_devtest_review_text($input['body'] ?? '');
-            $stmt = $db->prepare('INSERT INTO gamelab_devtest_reviews (project_id, author_google_sub, body)
-                VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE body = VALUES(body)');
-            $stmt->execute([$projectId, $viewer['sub'], $body]);
-        } elseif ($action === 'review_delete') {
-            $stmt = $db->prepare('DELETE FROM gamelab_devtest_reviews WHERE project_id = ? AND author_google_sub = ?');
-            $stmt->execute([$projectId, $viewer['sub']]);
-        } elseif ($action === 'review_reply') {
-            if (!$isOwner) throw new RuntimeException('앱 소유자만 답글을 작성할 수 있습니다.');
-            $reviewId = gamelab_devtest_number($input['review_id'] ?? '', '리뷰 ID', 1, 100000000);
-            $body = gamelab_devtest_review_text($input['body'] ?? '', true);
-            $stmt = $db->prepare('UPDATE gamelab_devtest_reviews SET owner_reply = ?, replied_at = ?
-                WHERE id = ? AND project_id = ?');
-            $stmt->execute([$body === '' ? null : $body, $body === '' ? null : date('Y-m-d H:i:s'), $reviewId, $projectId]);
-        } else {
-            throw new RuntimeException('지원하지 않는 리뷰 작업입니다.');
-        }
-        $db->commit();
-    } catch (Throwable $error) {
-        if ($db->inTransaction()) $db->rollBack();
-        throw $error;
+    $project = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$project || hash_equals((string)$project['owner_google_sub'], $viewer['sub'])) {
+        throw new RuntimeException('다른 개발자의 앱에만 피드백을 보낼 수 있습니다.');
     }
-}
-
-function gamelab_devtest_my_review(PDO $db, int $projectId, string $sub): ?array
-{
-    $stmt = $db->prepare('SELECT id, body FROM gamelab_devtest_reviews WHERE project_id = ? AND author_google_sub = ? LIMIT 1');
-    $stmt->execute([$projectId, $sub]);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    return $row === false ? null : $row;
+    $recipient = trim((string)$project['owner_email']);
+    if (!filter_var($recipient, FILTER_VALIDATE_EMAIL) || strpbrk($recipient, "\r\n") !== false) {
+        throw new RuntimeException('앱 소유자의 인증 이메일을 확인할 수 없습니다.');
+    }
+    // Serialize reservations per account, even across PHP sessions.
+    $lockName = 'devtest_fb_' . substr(hash('sha256', $viewer['sub']), 0, 48);
+    $lock = $db->prepare('SELECT GET_LOCK(?, 3)');
+    $lock->execute([$lockName]);
+    if ((int)$lock->fetchColumn() !== 1) {
+        throw new RuntimeException('피드백 처리 중입니다. 잠시 후 다시 시도해 주세요.');
+    }
+    try {
+        $stmt = $db->prepare('SELECT COUNT(*) FROM gamelab_devtest_feedback_mail
+            WHERE sender_google_sub = ? AND created_at >= NOW() - INTERVAL 24 HOUR');
+        $stmt->execute([$viewer['sub']]);
+        if ((int)$stmt->fetchColumn() >= 10) {
+            throw new RuntimeException('피드백은 24시간에 최대 10회 보낼 수 있습니다.');
+        }
+        $stmt = $db->prepare('SELECT COUNT(*) FROM gamelab_devtest_feedback_mail
+            WHERE sender_google_sub = ? AND project_id = ? AND created_at >= NOW() - INTERVAL 10 MINUTE');
+        $stmt->execute([$viewer['sub'], $projectId]);
+        if ((int)$stmt->fetchColumn() > 0) {
+            throw new RuntimeException('같은 앱에는 10분에 한 번 피드백을 보낼 수 있습니다.');
+        }
+        $stmt = $db->prepare('INSERT INTO gamelab_devtest_feedback_mail (project_id, sender_google_sub) VALUES (?, ?)');
+        $stmt->execute([$projectId, $viewer['sub']]);
+        $mailId = (int)$db->lastInsertId();
+    } finally {
+        $release = $db->prepare('SELECT RELEASE_LOCK(?)');
+        $release->execute([$lockName]);
+    }
+    $title = str_replace(["\r", "\n"], ' ', (string)$project['title']);
+    $subject = '[STIMPACK GAME LAB] 테스트 피드백: ' . $title;
+    $plain = "STIMPACK GAME LAB 비공개 테스트 피드백\n\n앱: " . $title
+        . "\n\n" . $body . "\n\n이 의견은 홈페이지 로그인 사용자가 보낸 비공개 피드백입니다.";
+    $html = '<h2>STIMPACK GAME LAB 테스트 피드백</h2><p><strong>앱:</strong> '
+        . htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+        . '</p><div style="white-space:pre-wrap;overflow-wrap:anywhere">'
+        . htmlspecialchars($body, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+        . '</div><p>홈페이지 로그인 사용자가 보낸 비공개 피드백입니다.</p>';
+    try {
+        gamelab_devtest_send_smtp_mail($recipient, $subject, $plain, $html);
+    } catch (Throwable $error) {
+        // Keep attempted deliveries in the rate-limit log to prevent SMTP abuse.
+        error_log('[GAME LAB DEVTEST] feedback SMTP failure, delivery #' . $mailId);
+        throw new RuntimeException('피드백 이메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+    }
+    try {
+        $stmt = $db->prepare('UPDATE gamelab_devtest_feedback_mail SET sent_at = NOW() WHERE id = ?');
+        $stmt->execute([$mailId]);
+    } catch (Throwable $error) {
+        // SMTP already accepted the message; do not cause a duplicate retry.
+        error_log('[GAME LAB DEVTEST] feedback sent timestamp update failed, delivery #' . $mailId);
+    }
 }
