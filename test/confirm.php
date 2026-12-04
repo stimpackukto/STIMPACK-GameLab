@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 // The owner email contains an unguessable token. GET only delivers this page;
-// the browser makes a single background POST so email URL prefetchers cannot
-// change the application state by merely following the link.
+// explicit button activation is required before POST confirms participation.
 header('Cache-Control: no-store, private');
 header('Referrer-Policy: no-referrer');
 header('X-Robots-Tag: noindex, nofollow', true);
