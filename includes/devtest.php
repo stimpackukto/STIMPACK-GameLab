@@ -635,11 +635,54 @@ function gamelab_devtest_send_feedback(PDO $db, array $viewer, int $projectId, m
     $subject = '[STIMPACK GAME LAB] 테스트 피드백: ' . $title;
     $plain = "STIMPACK GAME LAB 비공개 테스트 피드백\n\n앱: " . $title
         . "\n\n" . $body . "\n\n이 의견은 홈페이지 로그인 사용자가 보낸 비공개 피드백입니다.";
-    $html = '<h2>STIMPACK GAME LAB 테스트 피드백</h2><p><strong>앱:</strong> '
-        . htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-        . '</p><div style="white-space:pre-wrap;overflow-wrap:anywhere">'
-        . htmlspecialchars($body, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-        . '</div><p>홈페이지 로그인 사용자가 보낸 비공개 피드백입니다.</p>';
+    $receivedAt = (new DateTimeImmutable('now', new DateTimeZone('Asia/Seoul')))->format('Y.m.d H:i') . ' (KST)';
+    $projectUrl = 'https://stimpack.pe.kr/test/#devtest-project-' . $projectId;
+    $plain .= "\n\n접수 번호: FB-" . $mailId . "\n접수 일시: " . $receivedAt
+        . "\n개발테스트 센터: " . $projectUrl . "\n\nSTIMPACK GAME LAB | 개발자와 테스터가 함께 만드는 공간";
+    $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $safeTitle = $escape($title);
+    $safeBody = nl2br($escape($body), false);
+    $safeDate = $escape($receivedAt);
+    $safeUrl = $escape($projectUrl);
+    $reference = 'FB-' . $mailId;
+    // Table layout and inline styles keep the template compatible with Gmail
+    // and mobile email clients without remote images or external fonts.
+    $html = <<<HTML
+<!doctype html>
+<html lang="ko">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>STIMPACK GAME LAB 테스트 피드백</title></head>
+<body style="margin:0;padding:0;background-color:#edf2f7;color:#172b43;font-family:Arial,'Malgun Gothic',sans-serif;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#edf2f7;">등록하신 앱에 새로운 비공개 테스트 피드백이 도착했습니다.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#edf2f7" style="background-color:#edf2f7;">
+<tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;border:1px solid #dbe4ed;border-radius:16px;background-color:#ffffff;">
+<tr><td bgcolor="#0b2035" style="padding:26px 30px;border-radius:15px 15px 0 0;border-bottom:4px solid #159fe4;color:#ffffff;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="font-size:23px;font-weight:800;letter-spacing:0.5px;color:#ffffff;">STIM<span style="color:#55c7ff;">PACK</span><span style="font-size:15px;font-weight:600;color:#b7d4ea;"> &nbsp;GAME LAB</span></td></tr>
+<tr><td style="padding-top:9px;font-size:10px;letter-spacing:2px;color:#90b5d0;">PRIVATE DEVELOPMENT TEST CENTER</td></tr></table>
+</td></tr>
+<tr><td style="padding:32px 28px 30px;">
+<span style="display:inline-block;border-radius:20px;background-color:#e6f4ff;color:#086da7;font-size:11px;font-weight:bold;padding:7px 12px;letter-spacing:0.6px;">DEVELOPER NOTIFICATION</span>
+<h1 style="margin:17px 0 12px;font-size:25px;line-height:1.4;letter-spacing:-0.7px;color:#102b45;">새로운 테스트 피드백이 도착했습니다.</h1>
+<p style="margin:0 0 24px;font-size:14px;line-height:1.8;color:#52677c;">개발자님, 등록하신 앱에 새로운 개선 의견이 접수되었습니다. 아래 내용을 확인하시고 앱 개선에 참고해 주세요.</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #dbe7f0;border-radius:10px;background-color:#f5f9fc;">
+<tr><td style="padding:18px 20px 12px;font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#58758f;">APPLICATION / 대상 앱</td></tr>
+<tr><td style="padding:0 20px 16px;font-size:17px;line-height:1.6;font-weight:bold;color:#102b45;overflow-wrap:anywhere;">{$safeTitle}</td></tr>
+<tr><td style="border-top:1px solid #dbe7f0;padding:13px 20px;font-size:12px;line-height:1.8;color:#52677c;">접수 번호 &nbsp;<strong style="color:#183a58;">{$reference}</strong><br>접수 일시 &nbsp;{$safeDate}</td></tr>
+</table>
+<p style="margin:26px 0 10px;font-size:12px;font-weight:bold;letter-spacing:1px;color:#315875;">TEST FEEDBACK / 피드백 내용</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #dce7f0;border-left:4px solid #159fe4;background-color:#f8fafc;border-radius:8px;table-layout:fixed;"><tr><td style="padding:20px;font-size:15px;line-height:1.9;color:#243d54;overflow-wrap:anywhere;word-break:break-word;">{$safeBody}</td></tr></table>
+<p style="margin:20px 0 24px;font-size:12px;line-height:1.8;color:#64788c;">이 피드백은 STIMPACK 로그인 사용자가 전달한 비공개 의견입니다. 홈페이지에는 공개되지 않으며, 발신자의 이메일 주소는 제공되지 않습니다.</p>
+<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td bgcolor="#087ec3" style="border-radius:8px;"><a href="{$safeUrl}" style="display:inline-block;padding:14px 23px;color:#ffffff;font-size:14px;font-weight:bold;text-decoration:none;border-radius:8px;">개발테스트 센터 바로가기 &#8594;</a></td></tr></table>
+</td></tr>
+<tr><td bgcolor="#f4f7fa" style="padding:23px 28px;border-top:1px solid #e0e8ef;border-radius:0 0 15px 15px;">
+<p style="margin:0 0 8px;font-size:13px;font-weight:bold;color:#183a58;">STIMPACK GAME LAB</p>
+<p style="margin:0 0 12px;font-size:12px;line-height:1.8;color:#64788c;">개발자와 테스터가 함께 만드는 더 나은 앱.<br>본 메일은 개발테스트 센터에서 자동 발송한 알림입니다.</p>
+<a href="https://stimpack.pe.kr/" style="font-size:12px;color:#0874b5;text-decoration:none;">stimpack.pe.kr</a>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>
+HTML;
     try {
         gamelab_devtest_send_smtp_mail($recipient, $subject, $plain, $html);
     } catch (Throwable $error) {
