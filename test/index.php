@@ -322,7 +322,15 @@ require dirname(__DIR__) . '/includes/header.php';
     <?php if ($viewer === null): ?>
         <div class="notice-box">
             <b>테스트 모집 및 진행 현황은 누구나 볼 수 있습니다.</b>
-            <p>앱 등록과 테스트 참여 신청은 Google 로그인 후 이용할 수 있습니다. 계정당 진행 중인 앱은 1개만 등록할 수 있습니다.</p>
+            <p>STIMPACK은 개발자들이 서로의 앱을 테스트하고 개선 의견을 나누는 공간입니다. 진행 중인 앱과 모집 현황은 로그인 없이 확인할 수 있습니다.</p>
+            <ol style="line-height:1.9;padding-left:1.5em;color:#b1c8d9">
+                <li>Google 계정으로 로그인합니다.</li>
+                <li>진행 중인 다른 개발자의 앱에서 테스트 참여를 선택합니다.</li>
+                <li>Google 그룹 가입 또는 이메일 신청 안내에 따라 테스트에 참여합니다.</li>
+                <li>내 앱을 등록하려면 앱 등록 버튼을 이용하세요. 계정당 진행 중인 앱은 1개만 등록할 수 있습니다.</li>
+            </ol>
+            <p class="devtest-note">상호 테스트 참여 제도 도입 예정: 다른 앱 참여 후 오너 확인 1회당 앱 등록 권한 1회가 부여되는 방식입니다. 홈페이지 자체 리뷰 기능도 준비 중입니다.</p>
+            <p class="devtest-note">Google Play 테스트 등록 및 설치는 별도로 진행해야 합니다.</p>
             <a class="devtest-button primary" href="/auth/google_login.php?return=%2Ftest%2F">Google 로그인</a>
         </div>
     <?php endif; ?>
@@ -355,6 +363,20 @@ require dirname(__DIR__) . '/includes/header.php';
         <?php if ($viewer !== null && $formMode !== ''): ?>
             <div class="devtest-form" id="project-form">
                 <h3><?= $formMode === 'edit' ? '앱 정보 수정' : '모집할 앱 등록' ?></h3>
+                <?php if ($formMode === 'create'): ?>
+                    <div class="devtest-account">
+                        <strong>앱 등록 및 이용 방법</strong>
+                        <ol style="line-height:1.9;padding-left:1.5em;color:#b1c8d9">
+                            <li>앱 이름, 설명, 테스트 목적과 현재·목표 모집 인원을 입력하세요.</li>
+                            <li>대표 이미지와 Google Play 테스트 링크를 등록하세요.</li>
+                            <li>Google 그룹 가입 또는 이메일 신청 중 한 가지 참여 방식을 선택하세요.</li>
+                            <li>등록 후 참여 신청을 확인하고 실제 테스트 방법을 안내하세요.</li>
+                            <li>테스트를 마치면 완료 처리하세요. 계정당 진행 중인 앱은 1개만 등록 가능합니다.</li>
+                        </ol>
+                        <p class="devtest-note">상호 테스트 참여 제도 및 홈페이지 자체 리뷰 기능은 도입 예정입니다. 다른 개발자의 앱에도 적극적으로 참여해 주세요.</p>
+                        <p class="devtest-note">Google Play 테스트 등록·설치·평점·리뷰는 홈페이지와 별도로 관리됩니다.</p>
+                    </div>
+                <?php endif; ?>
                 <form method="post" enctype="multipart/form-data" action="/test/?tab=<?= e($tab) ?>#project-form">
                     <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
                     <input type="hidden" name="action" value="<?= e($formMode) ?>">
