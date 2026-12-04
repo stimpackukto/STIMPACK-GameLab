@@ -313,7 +313,7 @@ require dirname(__DIR__) . '/includes/header.php';
 <div class="container">
     <div class="notice-box devtest-intro">
         <b>STIMPACK GAME LAB 구글플레이 비공개 테스트 센터</b>
-        <p>구글 로그인 사용자만 앱을 등록하고 관리할 수 있습니다. 모집 중인 앱은 소유자가 테스트 중으로 옮기고, 테스트를 마친 뒤 완료 처리할 수 있습니다.</p>
+        <p>Google 로그인 후 다른 앱의 테스트에 참여하고 오너 확인을 받으면 내 앱을 등록할 수 있습니다. 등록 후 테스트가 끝나면 완료 처리해 주세요.</p>
         <p class="devtest-note">Google Play의 테스트 참여·설치·평점·리뷰와 연동하지 않는 홈페이지 자체 관리 기능입니다. 외부 스토어의 평점이나 리뷰를 요구하지 않습니다.</p>
     </div>
 
@@ -596,10 +596,8 @@ require dirname(__DIR__) . '/includes/header.php';
                     <?php
                     $reviewRows = gamelab_devtest_reviews($db, (int)$project['id']);
                     $isReviewOwner = $viewer !== null && hash_equals((string)$project['owner_google_sub'], $viewer['sub']);
-                    $myReview = null;
-                    foreach ($reviewRows as $reviewRow) {
-                        if ($viewer !== null && hash_equals((string)$reviewRow['author_google_sub'], $viewer['sub'])) $myReview = $reviewRow;
-                    }
+                    $myReview = $viewer !== null && !$isReviewOwner
+                        ? gamelab_devtest_my_review($db, (int)$project['id'], $viewer['sub']) : null;
                     ?>
                     <details class="devtest-account devtest-reviews" id="devtest-review-<?= (int)$project['id'] ?>" <?= (int)($_GET['review'] ?? 0) === (int)$project['id'] ? 'open' : '' ?>>
                         <summary style="cursor:pointer;font-weight:800">테스트 리뷰 (<?= count($reviewRows) ?><?= count($reviewRows) === 100 ? '+' : '' ?>)</summary>
