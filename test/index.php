@@ -16,6 +16,7 @@ $tabNames = ['progress' => '진행 중', 'recruiting' => '모집 중', 'testing'
 $counts = ['progress' => 0, 'recruiting' => 0, 'testing' => 0, 'completed' => 0];
 $projects = [];
 $active = null;
+$credits = 0;
 $joinedProjectIds = [];
 $db = null;
 $databaseReady = true;
@@ -24,7 +25,7 @@ $noticeText = [
     'created' => '앱이 모집 중 목록에 등록되었습니다.',
     'edited' => '등록 정보가 수정되었습니다.',
     'started' => '앱 상태가 테스트 중으로 변경되었습니다.',
-    'completed' => '테스트 완료로 처리했습니다. 이제 새 앱을 등록할 수 있습니다.',
+    'completed' => '테스트 완료로 처리했습니다. 등록 권한이 있으면 새 앱을 등록할 수 있습니다.',
     'joined' => '테스트 참여 신청이 접수되어 앱 등록자에게 이메일 발송을 요청했습니다.',
 ][(string)($_GET['saved'] ?? '')] ?? '';
 
@@ -39,6 +40,8 @@ $formValues = ['title' => '', 'description' => '', 'recruited_count' => '0', 'ta
         $db->query('SELECT id, contact_email, image_path, video_url, play_url, group_url FROM gamelab_devtest_projects LIMIT 0');
         $db->query('SELECT owner_google_sub FROM gamelab_devtest_active_owners LIMIT 0');
         $db->query('SELECT id, owner_confirmed_at, owner_confirm_token_hash FROM gamelab_devtest_applications LIMIT 0');
+        $db->query('SELECT application_id FROM gamelab_devtest_registration_uses LIMIT 0');
+        $db->query('SELECT id FROM gamelab_devtest_reviews LIMIT 0');
     } catch (Throwable $error) {
         $databaseReady = false;
         error_log('[GAME LAB DEVTEST] database initialization check failed: ' . $error->getMessage());
@@ -84,6 +87,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'participation_mode' => (string)($_POST['participation_mode'] ?? ''),
                 'image_path' => '',
             ];
+            if (gamelab_devtest_available_credits($db, $viewer['sub']) < 1) {
+                throw new RuntimeException('등록 권한이 없습니다. 다른 앱 테스트 참여 후 오너 확인을 받아 주세요.');
+            }
             $values = gamelab_devtest_form_values($_POST);
             $uploadedImagePath = gamelab_devtest_upload_image($_FILES['image'] ?? null);
             $values['image_path'] = $uploadedImagePath;
@@ -93,6 +99,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         $id = gamelab_devtest_number($_POST['project_id'] ?? '', '앱 ID', 1, 100000000);
+        if (in_array($action, ['review_save', 'review_delete', 'review_reply'], true)) {
+            gamelab_devtest_review_action($db, $viewer, $id, $action, $_POST);
+            header('Location: /test/?tab=' . rawurlencode($tab) . '&review=' . $id . '#devtest-review-' . $id, true, 303);
+            exit;
+        }
         if ($action === 'join') {
             gamelab_devtest_join($db, $viewer, $id, (string)($_POST['applicant_email'] ?? ''));
             header('Location: /test/?tab=progress&saved=joined#devtest-projects', true, 303);
@@ -161,6 +172,7 @@ if ($databaseReady && $db instanceof PDO) {
         $projects = $loadProjects($tab);
         if ($viewer !== null) {
         $active = gamelab_devtest_active($db, $viewer['sub']);
+        $credits = gamelab_devtest_available_credits($db, $viewer['sub']);
         $joinStmt = $db->prepare('SELECT project_id, owner_confirmed_at FROM gamelab_devtest_applications WHERE applicant_google_sub = ?');
         $joinStmt->execute([$viewer['sub']]);
         $joinedProjectIds = [];
@@ -172,7 +184,8 @@ if ($databaseReady && $db instanceof PDO) {
 
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             if (isset($_GET['new']) && $active === null) {
-                $formMode = 'create';
+                if ($credits > 0) $formMode = 'create';
+                else $errorText = '다른 앱 테스트에 참여하고 오너 확인을 받으면 등록할 수 있습니다.';
             }
             if (isset($_GET['edit'])) {
                 $requestedId = gamelab_devtest_number($_GET['edit'], '앱 ID', 1, 100000000);
@@ -301,7 +314,7 @@ require dirname(__DIR__) . '/includes/header.php';
     <div class="notice-box devtest-intro">
         <b>STIMPACK GAME LAB 구글플레이 비공개 테스트 센터</b>
         <p>구글 로그인 사용자만 앱을 등록하고 관리할 수 있습니다. 모집 중인 앱은 소유자가 테스트 중으로 옮기고, 테스트를 마친 뒤 완료 처리할 수 있습니다.</p>
-        <p class="devtest-note">Google Play의 테스트 참여·설치·평점·리뷰 및 보상과는 연동하지 않는 홈페이지 자체 관리 기능입니다.</p>
+        <p class="devtest-note">Google Play의 테스트 참여·설치·평점·리뷰와 연동하지 않는 홈페이지 자체 관리 기능입니다. 외부 스토어의 평점이나 리뷰를 요구하지 않습니다.</p>
     </div>
 
     <nav class="simple-card-grid devtest-tabs" aria-label="개발테스트 단계">
@@ -327,40 +340,50 @@ require dirname(__DIR__) . '/includes/header.php';
                 <li>Google 계정으로 로그인합니다.</li>
                 <li>진행 중인 다른 개발자의 앱에서 테스트 참여를 선택합니다.</li>
                 <li>Google 그룹 가입 또는 이메일 신청 안내에 따라 테스트에 참여합니다.</li>
-                <li>내 앱을 등록하려면 앱 등록 버튼을 이용하세요. 계정당 진행 중인 앱은 1개만 등록할 수 있습니다.</li>
+                <li>앱 소유자의 참여 확인을 받으면 앱 등록 권한 1회가 부여됩니다.</li>
+                <li>등록 권한 1회를 사용해 내 앱 1개를 등록하세요. 계정당 진행 중인 앱은 1개만 등록할 수 있습니다.</li>
             </ol>
-            <p class="devtest-note">상호 테스트 참여 제도 도입 예정: 다른 앱 참여 후 오너 확인 1회당 앱 등록 권한 1회가 부여되는 방식입니다. 홈페이지 자체 리뷰 기능도 준비 중입니다.</p>
+            <p class="devtest-note">각 앱의 테스트 리뷰에서 오류와 개선 의견을 공유할 수 있습니다. 리뷰 작성은 로그인 후 가능하며 등록 권한과는 무관합니다.</p>
             <p class="devtest-note">Google Play 테스트 등록 및 설치는 별도로 진행해야 합니다.</p>
             <a class="devtest-button primary" href="/auth/google_login.php?return=%2Ftest%2F">Google 로그인</a>
         </div>
     <?php endif; ?>
     <?php if (!$databaseReady): ?>
         <div class="devtest-alert" role="alert">
-            개발테스트 DB가 준비되지 않았습니다. 관리자는 sql/20261127_devtest_projects.sql, sql/20261127_devtest_media.sql, sql/20261127_devtest_applications.sql, sql/20261127_devtest_google_play.sql 적용 여부를 확인해 주세요.
+            개발테스트 DB가 준비되지 않았습니다. 관리자는 sql/20261127_devtest_projects.sql, sql/20261127_devtest_media.sql, sql/20261127_devtest_applications.sql, sql/20261127_devtest_google_play.sql, sql/20261205_devtest_reciprocity.sql 적용 여부를 확인해 주세요.
         </div>
     <?php else: ?>
         <div id="devtest-projects"></div>
         <?php if ($noticeText !== ''): ?><div class="devtest-success" role="status"><?= e($noticeText) ?></div><?php endif; ?>
         <?php if ($errorText !== ''): ?><div class="devtest-alert" role="alert"><?= e($errorText) ?></div><?php endif; ?>
 
+        <?php if ($viewer !== null): ?>
+            <div class="devtest-account">
+                <strong>사용 가능한 앱 등록 권한: <?= number_format($credits) ?>회</strong>
+                <p class="devtest-note">다른 앱의 테스트 참여를 오너가 확인하면 1회 획득하고 앱을 등록하면 1회 차감됩니다. 같은 앱은 중복 인정되지 않습니다.</p>
+                <?php if ($credits < 1): ?>
+                    <a class="devtest-button muted" href="/test/?tab=progress#devtest-projects">다른 앱 테스트 참여하기</a>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
         <?php if ($active !== null): ?>
             <div class="devtest-account">
                 <strong>내 진행 중인 앱: <?= e((string)$active['title']) ?></strong>
-                <div class="devtest-note">현재 상태: <?= e($tabNames[(string)$active['status']] ?? '') ?> · 이 앱이 완료 처리되면 새 앱을 등록할 수 있습니다.</div>
+                <div class="devtest-note">현재 상태: <?= e($tabNames[(string)$active['status']] ?? '') ?> · 이 앱이 완료되고 등록 권한이 있으면 새 앱을 등록할 수 있습니다.</div>
             </div>
         <?php endif; ?>
 
         <div class="devtest-actions">
             <h2><?= e($tabNames[$tab]) ?> <small style="font-size:15px;color:#80accb;">(<?= number_format($counts[$tab]) ?>)</small></h2>
-            <?php if ($viewer !== null && $tab === 'progress' && $active === null && $formMode !== 'create'): ?>
+            <?php if ($viewer !== null && $tab === 'progress' && $active === null && $credits > 0 && $formMode !== 'create'): ?>
                 <a class="devtest-button primary" href="/test/?tab=progress&new=1#project-form">+ 앱 등록</a>
             <?php endif; ?>
         </div>
         <?php if ($tab === 'progress'): ?>
-            <p class="devtest-note">이메일 방식은 오너 확인 시 모집 인원이 자동 증가하며, Google 그룹 방식은 앱 등록자가 직접 관리합니다.</p>
+            <p class="devtest-note">이메일 방식은 오너 확인 시 모집 인원이 자동 증가하며, Google 그룹 방식은 앱 등록자가 직접 관리합니다. 두 방식 모두 오너 확인 시 등록 권한 1회가 부여됩니다.</p>
         <?php endif; ?>
 
-        <?php if ($viewer !== null && $formMode !== ''): ?>
+        <?php if ($viewer !== null && ($formMode === 'edit' || ($formMode === 'create' && $credits > 0 && $active === null))): ?>
             <div class="devtest-form" id="project-form">
                 <h3><?= $formMode === 'edit' ? '앱 정보 수정' : '모집할 앱 등록' ?></h3>
                 <?php if ($formMode === 'create'): ?>
@@ -373,7 +396,7 @@ require dirname(__DIR__) . '/includes/header.php';
                             <li>등록 후 참여 신청을 확인하고 실제 테스트 방법을 안내하세요.</li>
                             <li>테스트를 마치면 완료 처리하세요. 계정당 진행 중인 앱은 1개만 등록 가능합니다.</li>
                         </ol>
-                        <p class="devtest-note">상호 테스트 참여 제도 및 홈페이지 자체 리뷰 기능은 도입 예정입니다. 다른 개발자의 앱에도 적극적으로 참여해 주세요.</p>
+                        <p class="devtest-note">다른 앱 오너 확인 1회당 앱 등록 권한 1회가 부여되며, 앱 등록 시 1회 차감됩니다. 리뷰 작성은 선택 사항입니다.</p>
                         <p class="devtest-note">Google Play 테스트 등록·설치·평점·리뷰는 홈페이지와 별도로 관리됩니다.</p>
                     </div>
                 <?php endif; ?>
@@ -489,22 +512,20 @@ require dirname(__DIR__) . '/includes/header.php';
                             <a class="devtest-button muted" href="<?= e((string)$project['video_url']) ?>"
                                target="_blank" rel="noopener noreferrer">소개 영상</a>
                         <?php endif; ?>
-                        <?php if ($viewer === null && $project['status'] === 'recruiting'): ?>
-                            <?php if ((int)$project['recruited_count'] >= (int)$project['target_count']): ?>
+                        <?php if ($viewer === null && $project['status'] !== 'completed'): ?>
+                            <?php if (empty($project['group_url']) && (int)$project['recruited_count'] >= (int)$project['target_count']): ?>
                                 <button class="devtest-button muted" type="button" disabled>모집 마감</button>
                             <?php else: ?>
                                 <button class="devtest-button primary" type="button" data-join-dialog="devtest-login-dialog">테스트 참여</button>
                             <?php endif; ?>
-                        <?php elseif ($viewer !== null && $project['status'] === 'recruiting' && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])): ?>
-                            <?php if (!empty($project['group_url']) && (int)$project['recruited_count'] < (int)$project['target_count']): ?>
-                                <button class="devtest-button primary" type="button" data-join-dialog="devtest-join-<?= (int)$project['id'] ?>">테스트 참여</button>
-                            <?php elseif (isset($joinedProjectIds[(int)$project['id']])): ?>
+                        <?php elseif ($viewer !== null && $project['status'] !== 'completed' && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])): ?>
+                            <?php if (isset($joinedProjectIds[(int)$project['id']])): ?>
                                 <?php if ($joinedProjectIds[(int)$project['id']] === 'owner_confirmed'): ?>
                                     <button class="devtest-button complete" type="button" disabled>오너 확인</button>
                                 <?php else: ?>
                                     <button class="devtest-button muted" type="button" disabled>신청 완료</button>
                                 <?php endif; ?>
-                            <?php elseif ((int)$project['recruited_count'] >= (int)$project['target_count']): ?>
+                            <?php elseif (empty($project['group_url']) && (int)$project['recruited_count'] >= (int)$project['target_count']): ?>
                                 <button class="devtest-button muted" type="button" disabled>모집 마감</button>
                             <?php else: ?>
                                 <button class="devtest-button primary" type="button" data-join-dialog="devtest-join-<?= (int)$project['id'] ?>">테스트 참여</button>
@@ -530,10 +551,10 @@ require dirname(__DIR__) . '/includes/header.php';
                             <?php endif; ?>
                         <?php endif; ?>
                     </div>
-                    <?php if ($viewer !== null && $project['status'] === 'recruiting'
+                    <?php if ($viewer !== null && $project['status'] !== 'completed'
                         && !hash_equals((string)$project['owner_google_sub'], $viewer['sub'])
-                        && (!empty($project['group_url']) || !isset($joinedProjectIds[(int)$project['id']]))
-                        && (int)$project['recruited_count'] < (int)$project['target_count']): ?>
+                        && !isset($joinedProjectIds[(int)$project['id']])
+                        && (!empty($project['group_url']) || (int)$project['recruited_count'] < (int)$project['target_count'])): ?>
                         <dialog class="devtest-join-dialog" id="devtest-join-<?= (int)$project['id'] ?>">
                             <?php if (!empty($project['group_url'])): ?>
                                 <h3>테스트 참여</h3>
@@ -541,8 +562,15 @@ require dirname(__DIR__) . '/includes/header.php';
                                 <p><a class="devtest-button primary" href="<?= e((string)$project['group_url']) ?>" target="_blank" rel="noopener noreferrer">Google 그룹 가입</a></p>
                                 <p>2. 같은 Google 계정으로 앱의 비공개 테스트에 참여하고 설치하세요.</p>
                                 <p><a class="devtest-button primary" href="<?= e((string)$project['play_url']) ?>" target="_blank" rel="noopener noreferrer">Google Play 테스트 참여 / 설치</a></p>
-                                <p class="devtest-note">그룹 가입만으로 테스트 참여가 완료되는 것은 아닙니다.</p>
-                                <button class="devtest-button muted" type="button" data-close-dialog>닫기</button>
+                                <p class="devtest-note">그룹 가입만으로는 홈페이지 등록 권한이 부여되지 않습니다. 테스트 참여 후 아래 확인 요청을 보내세요.</p>
+                                <form method="post" action="/test/">
+                                    <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
+                                    <input type="hidden" name="action" value="join">
+                                    <input type="hidden" name="project_id" value="<?= (int)$project['id'] ?>">
+                                    <input type="hidden" name="applicant_email" value="<?= e($viewer['email']) ?>">
+                                    <button class="devtest-button primary" type="submit">오너 확인 요청</button>
+                                    <button class="devtest-button muted" type="button" data-close-dialog>닫기</button>
+                                </form>
                             <?php else: ?>
                             <h3>테스트 참여</h3>
                             <p><strong><?= e((string)$project['title']) ?></strong>에 테스트 참여 의사를 전달합니다.</p>
@@ -564,6 +592,64 @@ require dirname(__DIR__) . '/includes/header.php';
                             <?php endif; ?>
                         </dialog>
                     <?php endif; ?>
+
+                    <?php
+                    $reviewRows = gamelab_devtest_reviews($db, (int)$project['id']);
+                    $isReviewOwner = $viewer !== null && hash_equals((string)$project['owner_google_sub'], $viewer['sub']);
+                    $myReview = null;
+                    foreach ($reviewRows as $reviewRow) {
+                        if ($viewer !== null && hash_equals((string)$reviewRow['author_google_sub'], $viewer['sub'])) $myReview = $reviewRow;
+                    }
+                    ?>
+                    <details class="devtest-account devtest-reviews" id="devtest-review-<?= (int)$project['id'] ?>" <?= (int)($_GET['review'] ?? 0) === (int)$project['id'] ? 'open' : '' ?>>
+                        <summary style="cursor:pointer;font-weight:800">테스트 리뷰 (<?= count($reviewRows) ?><?= count($reviewRows) === 100 ? '+' : '' ?>)</summary>
+                        <p class="devtest-note">앱 오류 및 개선 의견을 자유롭게 공유해 주세요. Google Play 리뷰와 무관하며 등록 권한을 부여하지 않습니다.</p>
+                        <?php if ($viewer !== null && !$isReviewOwner): ?>
+                            <form method="post" action="/test/?tab=<?= e($tab) ?>">
+                                <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
+                                <input type="hidden" name="action" value="review_save">
+                                <input type="hidden" name="tab" value="<?= e($tab) ?>">
+                                <input type="hidden" name="project_id" value="<?= (int)$project['id'] ?>">
+                                <div class="devtest-field"><label for="review-body-<?= (int)$project['id'] ?>">내 테스트 의견 (이메일 등 개인정보 입력 금지)</label>
+                                <textarea id="review-body-<?= (int)$project['id'] ?>" name="body" rows="3" maxlength="2000" required><?= e((string)($myReview['body'] ?? '')) ?></textarea></div>
+                                <button class="devtest-button primary" type="submit"><?= $myReview === null ? '리뷰 등록' : '리뷰 수정' ?></button>
+                            </form>
+                            <?php if ($myReview !== null): ?>
+                            <form method="post" action="/test/" onsubmit="return confirm('리뷰를 삭제할까요?');" style="margin-top:8px">
+                                <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
+                                <input type="hidden" name="action" value="review_delete">
+                                <input type="hidden" name="tab" value="<?= e($tab) ?>">
+                                <input type="hidden" name="project_id" value="<?= (int)$project['id'] ?>">
+                                <button class="devtest-button muted" type="submit">내 리뷰 삭제</button>
+                            </form>
+                            <?php endif; ?>
+                        <?php elseif ($viewer === null): ?>
+                            <a class="devtest-button muted" href="/auth/google_login.php?return=%2Ftest%2F">로그인 후 리뷰 작성</a>
+                        <?php endif; ?>
+                        <?php if (!$reviewRows): ?><p>아직 등록된 테스트 리뷰가 없습니다.</p><?php endif; ?>
+                        <?php foreach ($reviewRows as $reviewRow): ?>
+                            <div style="border-top:1px solid #2c5776;margin-top:14px;padding-top:12px">
+                                <strong>테스터 #<?= (int)$reviewRow['id'] ?></strong>
+                                <span class="devtest-note"><?= e((string)$reviewRow['created_at']) ?></span>
+                                <p><?= e((string)$reviewRow['body']) ?></p>
+                                <?php if ($reviewRow['owner_reply'] !== null): ?>
+                                    <div class="devtest-account"><strong>개발자 답글</strong><p><?= e((string)$reviewRow['owner_reply']) ?></p></div>
+                                <?php endif; ?>
+                                <?php if ($isReviewOwner): ?>
+                                    <form method="post" action="/test/">
+                                        <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
+                                        <input type="hidden" name="action" value="review_reply">
+                                        <input type="hidden" name="tab" value="<?= e($tab) ?>">
+                                        <input type="hidden" name="project_id" value="<?= (int)$project['id'] ?>">
+                                        <input type="hidden" name="review_id" value="<?= (int)$reviewRow['id'] ?>">
+                                        <div class="devtest-field"><label for="reply-<?= (int)$reviewRow['id'] ?>">개발자 답글 (빈 내용으로 저장하면 삭제)</label>
+                                        <textarea id="reply-<?= (int)$reviewRow['id'] ?>" name="body" rows="2" maxlength="2000"><?= e((string)($reviewRow['owner_reply'] ?? '')) ?></textarea></div>
+                                        <button class="devtest-button muted" type="submit">답글 저장</button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </details>
                 </article>
             <?php endforeach; ?>
         <?php endif; ?>
