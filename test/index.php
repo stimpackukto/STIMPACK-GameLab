@@ -343,7 +343,7 @@ require dirname(__DIR__) . '/includes/header.php';
                 <li>앱 소유자의 참여 확인을 받으면 앱 등록 권한 1회가 부여됩니다.</li>
                 <li>등록 권한 1회를 사용해 내 앱 1개를 등록하세요. 계정당 진행 중인 앱은 1개만 등록할 수 있습니다.</li>
             </ol>
-            <p class="devtest-note">각 앱의 테스트 리뷰에서 오류와 개선 의견을 공유할 수 있습니다. 리뷰 작성은 로그인 후 가능하며 등록 권한과는 무관합니다.</p>
+            <p class="devtest-note">각 앱의 테스트 피드백에서 오류와 개선 의견을 공유할 수 있습니다. 피드백 작성은 로그인 후 가능하며 등록 권한과는 무관합니다.</p>
             <p class="devtest-note">Google Play 테스트 등록 및 설치는 별도로 진행해야 합니다.</p>
             <a class="devtest-button primary" href="/auth/google_login.php?return=%2Ftest%2F">Google 로그인</a>
         </div>
@@ -396,7 +396,7 @@ require dirname(__DIR__) . '/includes/header.php';
                             <li>등록 후 참여 신청을 확인하고 실제 테스트 방법을 안내하세요.</li>
                             <li>테스트를 마치면 완료 처리하세요. 계정당 진행 중인 앱은 1개만 등록 가능합니다.</li>
                         </ol>
-                        <p class="devtest-note">다른 앱 오너 확인 1회당 앱 등록 권한 1회가 부여되며, 앱 등록 시 1회 차감됩니다. 리뷰 작성은 선택 사항입니다.</p>
+                        <p class="devtest-note">다른 앱 오너 확인 1회당 앱 등록 권한 1회가 부여되며, 앱 등록 시 1회 차감됩니다. 피드백 작성은 선택 사항입니다.</p>
                         <p class="devtest-note">Google Play 테스트 등록·설치·평점·리뷰는 홈페이지와 별도로 관리됩니다.</p>
                     </div>
                 <?php endif; ?>
@@ -599,8 +599,9 @@ require dirname(__DIR__) . '/includes/header.php';
                     $myReview = $viewer !== null && !$isReviewOwner
                         ? gamelab_devtest_my_review($db, (int)$project['id'], $viewer['sub']) : null;
                     ?>
+                    <?php if ($reviewRows || ($viewer !== null && !$isReviewOwner)): ?>
                     <details class="devtest-account devtest-reviews" id="devtest-review-<?= (int)$project['id'] ?>" <?= (int)($_GET['review'] ?? 0) === (int)$project['id'] ? 'open' : '' ?>>
-                        <summary style="cursor:pointer;font-weight:800">테스트 리뷰 (<?= count($reviewRows) ?><?= count($reviewRows) === 100 ? '+' : '' ?>)</summary>
+                        <summary style="cursor:pointer;font-weight:800"><?= $reviewRows ? '테스트 피드백 (' . count($reviewRows) . (count($reviewRows) === 100 ? '+' : '') . ')' : '테스트 피드백 남기기' ?></summary>
                         <p class="devtest-note">앱 오류 및 개선 의견을 자유롭게 공유해 주세요. Google Play 리뷰와 무관하며 등록 권한을 부여하지 않습니다.</p>
                         <?php if ($viewer !== null && !$isReviewOwner): ?>
                             <form method="post" action="/test/?tab=<?= e($tab) ?>">
@@ -608,23 +609,22 @@ require dirname(__DIR__) . '/includes/header.php';
                                 <input type="hidden" name="action" value="review_save">
                                 <input type="hidden" name="tab" value="<?= e($tab) ?>">
                                 <input type="hidden" name="project_id" value="<?= (int)$project['id'] ?>">
-                                <div class="devtest-field"><label for="review-body-<?= (int)$project['id'] ?>">내 테스트 의견 (이메일 등 개인정보 입력 금지)</label>
+                                <div class="devtest-field"><label for="review-body-<?= (int)$project['id'] ?>">내 테스트 피드백 (이메일 등 개인정보 입력 금지)</label>
                                 <textarea id="review-body-<?= (int)$project['id'] ?>" name="body" rows="3" maxlength="2000" required><?= e((string)($myReview['body'] ?? '')) ?></textarea></div>
-                                <button class="devtest-button primary" type="submit"><?= $myReview === null ? '리뷰 등록' : '리뷰 수정' ?></button>
+                                <button class="devtest-button primary" type="submit"><?= $myReview === null ? '피드백 등록' : '피드백 수정' ?></button>
                             </form>
                             <?php if ($myReview !== null): ?>
-                            <form method="post" action="/test/" onsubmit="return confirm('리뷰를 삭제할까요?');" style="margin-top:8px">
+                            <form method="post" action="/test/" onsubmit="return confirm('피드백을 삭제할까요?');" style="margin-top:8px">
                                 <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
                                 <input type="hidden" name="action" value="review_delete">
                                 <input type="hidden" name="tab" value="<?= e($tab) ?>">
                                 <input type="hidden" name="project_id" value="<?= (int)$project['id'] ?>">
-                                <button class="devtest-button muted" type="submit">내 리뷰 삭제</button>
+                                <button class="devtest-button muted" type="submit">내 피드백 삭제</button>
                             </form>
                             <?php endif; ?>
                         <?php elseif ($viewer === null): ?>
-                            <a class="devtest-button muted" href="/auth/google_login.php?return=%2Ftest%2F">로그인 후 리뷰 작성</a>
+                            <a class="devtest-button muted" href="/auth/google_login.php?return=%2Ftest%2F">로그인 후 피드백 작성</a>
                         <?php endif; ?>
-                        <?php if (!$reviewRows): ?><p>아직 등록된 테스트 리뷰가 없습니다.</p><?php endif; ?>
                         <?php foreach ($reviewRows as $reviewRow): ?>
                             <div style="border-top:1px solid #2c5776;margin-top:14px;padding-top:12px">
                                 <strong>테스터 #<?= (int)$reviewRow['id'] ?></strong>
@@ -648,6 +648,7 @@ require dirname(__DIR__) . '/includes/header.php';
                             </div>
                         <?php endforeach; ?>
                     </details>
+                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         <?php endif; ?>
