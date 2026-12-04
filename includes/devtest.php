@@ -420,8 +420,8 @@ function gamelab_devtest_join(PDO $db, array $viewer, int $projectId, string $ap
     }
 
     // The emailed secret is the confirmation credential. No Google account
-    // session is required. GET only renders a page; a background POST applies
-    // the acknowledgement so ordinary mail link previews cannot confirm.
+    // session is required. GET only renders a page; an explicit button POST
+    // records confirmation so mail link previews cannot grant registration rights.
     $safeTitle = str_replace(["\r", "\n"], ' ', $projectTitle);
     $confirmUrl = 'https://stimpack.pe.kr/test/confirm.php?application_id='
         . $applicationId . '&token=' . $ownerConfirmToken;
@@ -430,7 +430,7 @@ function gamelab_devtest_join(PDO $db, array $viewer, int $projectId, string $ap
         . "앱: " . $safeTitle . "\n"
         . "테스트 참여 희망 이메일: " . $applicantEmail . "\n"
         . "신청일시: " . date('Y-m-d H:i:s') . "\n\n"
-        . "이메일 하단의 오너 확인 링크를 열면 로그인 없이 신청 확인이 기록됩니다.\n"
+        . "이메일 하단의 오너 확인 링크를 열고 확인 버튼을 누르면 로그인 없이 참여 확인이 기록됩니다.\n"
         . $confirmUrl . "\n\n"
         . "이 메일은 STIMPACK 인증 SMTP 계정에서 발송되었습니다.\n"
         . "실제 홈페이지 상호 테스트 참여를 확인한 경우에만 오너 확인을 눌러 주세요. 확인 1회는 홈페이지 앱 등록 권한 1회가 됩니다. Google Play 등록/설치와는 별개입니다.\n"
@@ -531,7 +531,7 @@ function gamelab_devtest_confirm_token(PDO $db, int $applicationId, string $toke
             $increment = $db->prepare('
                 UPDATE gamelab_devtest_projects
                 SET recruited_count = recruited_count + 1
-                WHERE id = ? AND group_url IS NULL AND status IN (\'recruiting\', \'testing\')
+                WHERE id = ? AND (group_url IS NULL OR group_url = \'\') AND status IN (\'recruiting\', \'testing\')
             ');
             $increment->execute([(int)$application['project_id']]);
         }
@@ -627,4 +627,12 @@ function gamelab_devtest_review_action(PDO $db, array $viewer, int $projectId, s
         if ($db->inTransaction()) $db->rollBack();
         throw $error;
     }
+}
+
+function gamelab_devtest_my_review(PDO $db, int $projectId, string $sub): ?array
+{
+    $stmt = $db->prepare('SELECT id, body FROM gamelab_devtest_reviews WHERE project_id = ? AND author_google_sub = ? LIMIT 1');
+    $stmt->execute([$projectId, $sub]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $row === false ? null : $row;
 }
