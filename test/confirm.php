@@ -32,16 +32,19 @@ $isValid = $idText !== '' && ctype_digit($idText) && strlen($idText) <= 12
   <main>
     <h1>STIMPACK GAME LAB</h1>
     <p id="confirmation-status" role="status" aria-live="polite">
-      <?= $isValid ? '테스터 신청 오너 확인을 기록하고 있습니다…' : '이전 이메일 또는 유효하지 않은 확인 링크입니다. 새로 발송된 확인 메일을 이용해 주세요.' ?>
+      <?= $isValid ? '테스터의 참여를 확인한 경우 아래 버튼을 눌러 주세요. 확인하면 홈페이지 앱 등록 권한 1회가 부여됩니다.' : '이전 이메일 또는 유효하지 않은 확인 링크입니다. 새로 발송된 확인 메일을 이용해 주세요.' ?>
     </p>
     <p><a href="/test/">개발테스트로 이동</a></p>
     <?php if ($isValid): ?>
-      <noscript>자동 확인을 위해 브라우저 JavaScript를 사용하도록 설정해 주세요.</noscript>
+      <button id="confirm-button" type="button" style="padding:12px 22px;cursor:pointer">테스트 참여 확인</button>
+      <noscript>확인을 위해 브라우저 JavaScript를 사용하도록 설정해 주세요.</noscript>
     <?php endif; ?>
   </main>
   <?php if ($isValid): ?>
   <script>
-  (async function () {
+  document.getElementById('confirm-button').addEventListener('click', async function () {
+    const button = this;
+    button.disabled = true;
     const status = document.getElementById('confirmation-status');
     const id = <?= json_encode((int)$idText) ?>;
     const token = <?= json_encode($token, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -63,9 +66,10 @@ $isValid = $idText !== '' && ctype_digit($idText) && strlen($idText) <= 12
       window.history.replaceState(null, '', '/test/confirm.php?done=1');
     } catch (error) {
       status.textContent = (error instanceof Error ? error.message : '확인 요청에 실패했습니다.')
-        + ' 다시 이메일의 오너 확인 버튼을 눌러 주세요.';
+        + ' 다시 확인 버튼을 눌러 주세요.';
+      button.disabled = false;
     }
-  }());
+  });
   </script>
   <?php endif; ?>
 </body>
