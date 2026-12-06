@@ -32,7 +32,12 @@ try {
  if($method==='GET'){
   if(($_GET['action']??'')!=='poll')throw new InvalidArgumentException('action');
   $id=(string)($_GET['id']??'');if(!preg_match('/^[a-f0-9]{32}$/D',$id))throw new InvalidArgumentException('room_id');
-  bp_reply(200,['ok'=>true,'room'=>bp_view(bp_room($db,$id,$sub),$sub)]);
+  $room=bp_room($db,$id,$sub);$side=$room['host_sub']===$sub?'guest':'host';
+  $after=filter_var($_GET['after']??0,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>128]]);
+  if($after===false)throw new InvalidArgumentException('cursor');
+  $s=$db->prepare('SELECT seq,candidate_json FROM brain_p2p_ice WHERE room_id=? AND side=? AND seq>? ORDER BY seq LIMIT 128');$s->execute([$id,$side,$after]);
+  $ice=array_map(fn($row)=>['seq'=>(int)$row['seq'],'candidate'=>json_decode($row['candidate_json'],true,8,JSON_THROW_ON_ERROR)],$s->fetchAll());
+  bp_reply(200,['ok'=>true,'room'=>bp_view($room,$sub),'ice'=>$ice]);
  }
  if(($_SERVER['HTTP_ORIGIN']??'')!=='https://stimpack.pe.kr'||!hash_equals($csrf,(string)($_SERVER['HTTP_X_BRAIN_CSRF']??'')))bp_reply(403,['ok'=>false,'error'=>'csrf']);
  if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json'))bp_reply(415,['ok'=>false,'error'=>'content_type']);
@@ -67,6 +72,15 @@ try {
  $db->beginTransaction();$r=bp_room($db,$id,$sub,true);
  if($action==='leave'){
   $s=$db->prepare("UPDATE brain_p2p_rooms SET state='closed',offer=NULL,answer=NULL,expires_at=UTC_TIMESTAMP()+INTERVAL 1 MINUTE WHERE id=?");$s->execute([$id]);
+  $s=$db->prepare('DELETE FROM brain_p2p_ice WHERE room_id=?');$s->execute([$id]);
+ }elseif($action==='ice'){
+  if($r['state']!=='matched')throw new DomainException('invalid_state');
+  $side=$r['host_sub']===$sub?'host':'guest';$seq=$in['seq']??null;$candidate=$in['candidate']??null;
+  if(!is_int($seq)||$seq<1||$seq>128||!is_array($candidate)||!is_string($candidate['candidate']??null)||strlen($candidate['candidate'])>2048||!str_starts_with($candidate['candidate'],'candidate:'))throw new InvalidArgumentException('candidate');
+  $mid=$candidate['sdpMid']??null;$idx=$candidate['sdpMLineIndex']??null;
+  if(($mid!==null&&(!is_string($mid)||strlen($mid)>64))||($idx!==null&&(!is_int($idx)||$idx<0||$idx>8))||($mid===null&&$idx===null))throw new InvalidArgumentException('candidate');
+  $json=json_encode(['candidate'=>$candidate['candidate'],'sdpMid'=>$mid,'sdpMLineIndex'=>$idx],JSON_THROW_ON_ERROR);
+  $s=$db->prepare('INSERT IGNORE INTO brain_p2p_ice(room_id,side,seq,candidate_json) VALUES (?,?,?,?)');$s->execute([$id,$side,$seq,$json]);
  }elseif(in_array($action,['offer','answer'],true)){
   $host=$r['host_sub']===$sub;
   if($r['state']!=='matched'||($action==='offer')!==$host||($action==='answer'&&!$r['offer']))throw new DomainException('invalid_state');
