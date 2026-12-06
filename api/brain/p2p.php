@@ -30,9 +30,18 @@ try {
  if(!$logged)bp_reply(401,['ok'=>false,'error'=>'login_required']);
  $db=gamelab_db();
  if($method==='GET'){
+  if(($_GET['action']??'')==='rooms'){
+   $game=$_GET['game']??'';$mode=$_GET['mode']??'';
+   foreach([$game,$mode] as $v)if(!is_string($v)||!preg_match('/^[a-z0-9_-]{1,48}$/D',$v))throw new InvalidArgumentException('scope');
+   $s=$db->prepare("SELECT id,host_name,host_sub=? AS mine FROM brain_p2p_rooms WHERE game=? AND mode=? AND state='waiting' AND expires_at>UTC_TIMESTAMP() ORDER BY expires_at DESC LIMIT 50");$s->execute([$sub,$game,$mode]);
+   $rooms=array_map(fn($x)=>['id'=>$x['id'],'host'=>$x['host_name'],'mine'=>(bool)$x['mine']],$s->fetchAll());bp_reply(200,['ok'=>true,'rooms'=>$rooms]);
+  }
   if(($_GET['action']??'')!=='poll')throw new InvalidArgumentException('action');
   $id=(string)($_GET['id']??'');if(!preg_match('/^[a-f0-9]{32}$/D',$id))throw new InvalidArgumentException('room_id');
   $room=bp_room($db,$id,$sub);$side=$room['host_sub']===$sub?'guest':'host';
+  if($room['state']==='waiting'&&$room['host_sub']===$sub&&($_GET['keep']??'')==='1'){
+   $s=$db->prepare("UPDATE brain_p2p_rooms SET expires_at=UTC_TIMESTAMP()+INTERVAL 90 SECOND WHERE id=? AND host_sub=? AND state='waiting' AND expires_at>UTC_TIMESTAMP()");$s->execute([$id,$sub]);
+  }
   $after=filter_var($_GET['after']??0,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>128]]);
   if($after===false)throw new InvalidArgumentException('cursor');
   $s=$db->prepare('SELECT seq,candidate_json FROM brain_p2p_ice WHERE room_id=? AND side=? AND seq>? ORDER BY seq LIMIT 128');$s->execute([$id,$side,$after]);
@@ -44,10 +53,11 @@ try {
  $raw=file_get_contents('php://input',false,null,0,98305);if($raw===false||strlen($raw)>98304)bp_reply(413,['ok'=>false,'error'=>'size']);
  $in=json_decode($raw,true,16,JSON_THROW_ON_ERROR);if(!is_array($in))throw new InvalidArgumentException('body');
  $action=$in['action']??'';
- if($action==='join'){
+ if(in_array($action,['join','create','enter'],true)){
   $game=$in['game']??null;$mode=$in['mode']??null;
   foreach([$game,$mode] as $v)if(!is_string($v)||!preg_match('/^[a-z0-9_-]{1,48}$/D',$v))throw new InvalidArgumentException('scope');
-  $scope=$game.':'.$mode;
+  $scope=$game.':'.$mode;$target=$in['id']??null;
+  if($action==='enter'&&(!is_string($target)||!preg_match('/^[a-f0-9]{32}$/D',$target)))throw new InvalidArgumentException('room_id');
   // Serialize matching across all users of this game/mode, and joins by the same account.
   $db->beginTransaction();
   foreach(['account:'.$sub,'queue:'.$scope] as $lock){
@@ -57,10 +67,16 @@ try {
   $s=$db->prepare("SELECT * FROM brain_p2p_rooms WHERE (host_sub=? OR guest_sub=?) AND state<>'closed' AND expires_at>UTC_TIMESTAMP() LIMIT 1 FOR UPDATE");$s->execute([$sub,$sub]);$existing=$s->fetch();
   if($existing){
    $db->commit();
-   if($existing['game']!==$game||$existing['mode']!==$mode)bp_reply(409,['ok'=>false,'error'=>'already_matched']);
+   if($existing['game']!==$game||$existing['mode']!==$mode||($action!=='join'&&($action!=='create'||$existing['state']!=='waiting'||$existing['host_sub']!==$sub)&&($action!=='enter'||$existing['id']!==$target)))bp_reply(409,['ok'=>false,'error'=>'already_matched']);
    bp_reply(200,['ok'=>true,'room'=>bp_view($existing,$sub)]);
   }
-  $s=$db->prepare("SELECT * FROM brain_p2p_rooms WHERE game=? AND mode=? AND state='waiting' AND host_sub<>? AND expires_at>UTC_TIMESTAMP() ORDER BY expires_at LIMIT 1 FOR UPDATE");$s->execute([$game,$mode,$sub]);$r=$s->fetch();
+  $r=false;
+  if($action==='enter'){
+   $s=$db->prepare("SELECT * FROM brain_p2p_rooms WHERE id=? AND game=? AND mode=? AND state='waiting' AND host_sub<>? AND expires_at>UTC_TIMESTAMP() FOR UPDATE");$s->execute([$target,$game,$mode,$sub]);$r=$s->fetch();
+   if(!$r)throw new DomainException('room_unavailable');
+  }elseif($action==='join'){
+   $s=$db->prepare("SELECT * FROM brain_p2p_rooms WHERE game=? AND mode=? AND state='waiting' AND host_sub<>? AND expires_at>UTC_TIMESTAMP() ORDER BY expires_at LIMIT 1 FOR UPDATE");$s->execute([$game,$mode,$sub]);$r=$s->fetch();
+  }
   if($r){
    $id=$r['id'];$s=$db->prepare("UPDATE brain_p2p_rooms SET guest_sub=?,guest_name=?,state='matched',expires_at=UTC_TIMESTAMP()+INTERVAL 3 MINUTE WHERE id=?");$s->execute([$sub,$name,$id]);
   }else{
