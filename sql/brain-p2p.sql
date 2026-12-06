@@ -17,3 +17,12 @@ CREATE TABLE IF NOT EXISTS brain_p2p_rooms (
 CREATE TABLE IF NOT EXISTS brain_p2p_locks (
  scope VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY
 ) ENGINE=InnoDB DEFAULT CHARSET=ascii;
+
+CREATE TABLE IF NOT EXISTS brain_p2p_ice (
+ room_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ side ENUM('host','guest') NOT NULL,
+ seq SMALLINT UNSIGNED NOT NULL,
+ candidate_json TEXT NOT NULL,
+ PRIMARY KEY(room_id,side,seq),
+ FOREIGN KEY(room_id) REFERENCES brain_p2p_rooms(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
