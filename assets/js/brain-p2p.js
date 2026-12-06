@@ -3,7 +3,7 @@
 'use strict';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 class BrainP2P extends EventTarget{
- constructor({endpoint='/api/brain/p2p.php',iceServers=[{urls:'stun:stun.l.google.com:19302'}]}={}){
+ constructor({endpoint='/api/brain/p2p.php',iceServers=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}={}){
   super();this.endpoint=endpoint;this.iceServers=iceServers;this.room=null;this.csrf=null;this.pc=null;this.channel=null;this.state='idle';this.generation=0;
  }
  emit(type,detail){this.dispatchEvent(new CustomEvent(type,{detail}))}
@@ -44,7 +44,9 @@ class BrainP2P extends EventTarget{
    };
    pc.onconnectionstatechange=()=>{if(gen!==this.generation)return;if(pc.connectionState==='failed'){if(this.state==='connected'){this.closeLocal();this.setState('failed');this.emit('disconnect','connection_failed')}else this.rejectConnect?.(Error('connection_failed'))}};
    pc.ondatachannel=e=>attach(e.channel);
-   const signalDeadline=Date.now()+65000;
+   pc.addEventListener('icecandidateerror',e=>console.warn('[BRAIN P2P] ICE server error',e.url,e.errorCode,e.errorText));
+   pc.addEventListener('iceconnectionstatechange',()=>console.info('[BRAIN P2P] ICE state',pc.iceConnectionState));
+   const signalDeadline=Date.now()+100000;
    const waitSignal=async field=>{
     while(!this.room[field]){
      check();if(Date.now()>signalDeadline)throw Error('signal_timeout');
@@ -55,10 +57,14 @@ class BrainP2P extends EventTarget{
     await pc.setLocalDescription(description);check();
     if(pc.iceGatheringState!=='complete')await new Promise((resolve,reject)=>{
      const done=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timer);pc.removeEventListener('icegatheringstatechange',done);resolve()}};
-     const timer=setTimeout(()=>{pc.removeEventListener('icegatheringstatechange',done);reject(Error('ice_timeout'))},15000);
+     const timer=setTimeout(()=>{pc.removeEventListener('icegatheringstatechange',done);resolve()},25000);
      pc.addEventListener('icegatheringstatechange',done);done();
     });
-    check();return pc.localDescription.sdp;
+    check();const sdp=pc.localDescription.sdp;
+    const types=Array.from(sdp.matchAll(/^a=candidate:.*? typ (\w+)/gm),m=>m[1]);
+    console.info('[BRAIN P2P] local ICE candidates',types);
+    if(!types.length)throw Error('ice_no_candidates');
+    return sdp;
    };
    if(this.room.role==='host'){
     attach(pc.createDataChannel('brain-v1',{ordered:true}));
@@ -68,7 +74,7 @@ class BrainP2P extends EventTarget{
     await pc.setRemoteDescription({type:'offer',sdp:await waitSignal('offer')});check();
     const sdp=await gather(await pc.createAnswer());check();await this.api('answer',{id:this.room.id,sdp});check();
    }
-   let timer;try{await Promise.race([channelOpen,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('connection_timeout')),25000)})])}finally{clearTimeout(timer)}
+   let timer;try{await Promise.race([channelOpen,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('connection_timeout')),40000)})])}finally{clearTimeout(timer)}
    check();this.setState('connected');return this.room;
   }catch(err){
    if(gen===this.generation){const id=this.room?.id;this.closeLocal();this.setState('failed');if(id)await this.api('leave',{id}).catch(()=>{});this.emit('error',err.message)}
