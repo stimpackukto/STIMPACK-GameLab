@@ -509,6 +509,9 @@ require dirname(__DIR__) . '/includes/header.php';
                                 data-toggle-description="devtest-description-<?= (int)$project['id'] ?>"
                                 aria-expanded="false"
                                 aria-controls="devtest-description-<?= (int)$project['id'] ?>">자세히 보기</button>
+                        <a class="devtest-button muted" href="/test/devlog.php?id=<?= (int)$project['id'] ?>">
+                            <?= $viewer !== null && hash_equals((string)$project['owner_google_sub'], $viewer['sub']) && $project['status'] !== 'completed' ? '개발일지 작성' : '개발일지' ?>
+                        </a>
                         <?php if (!empty($project['play_url'])): ?>
                             <a class="devtest-button muted" href="<?= e((string)$project['play_url']) ?>"
                                target="_blank" rel="noopener noreferrer">Google Play</a>
