@@ -38,17 +38,15 @@ $stories = [
 .od-door{width:clamp(90px,24vw,280px);height:auto;flex:none;filter:drop-shadow(0 0 22px #ffbd5360)}
 .od-main{padding-top:24px}
 .od-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}
-.od-tabs,.od-filters{display:flex;gap:8px;flex-wrap:wrap}
+.od-tabs{display:flex;gap:8px;flex-wrap:wrap}
 .od button{font:inherit;cursor:pointer}
-.od-tab,.od-filter{background:#0b1e2d;color:#c9d8e5;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:14px!important;font-weight:700!important}
-.od-tab[aria-selected=true],.od-filter[aria-pressed=true]{background:#159cdb;color:#061522;border-color:#40c1ff}
+.od-tab{background:#0b1e2d;color:#c9d8e5;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:14px!important;font-weight:700!important}
+.od-tab[aria-selected=true]{background:#159cdb;color:#061522;border-color:#40c1ff}
 .od-capacity{color:var(--gold);font-weight:800;font-size:16px}
 .od-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;margin-top:22px}
 .od-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .od-heading h2{font-size:22px;margin:0}
 .od-preview{font-size:12px;color:var(--gold);border:1px solid #7a623e;border-radius:6px;padding:5px 8px}
-.od-filters{margin-bottom:15px}
-.od-search{display:block;width:100%;background:#091a28;color:#eef5fa;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;margin-bottom:16px}
 .od-list{display:grid;gap:12px}
 .od-card{display:flex;gap:18px;align-items:center;min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(110deg,#10283b,#0a1c2a)}
 .od-art{width:148px;min-height:128px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:54px;color:#ffe4ae;text-shadow:0 0 24px #ffd28f90}
@@ -75,7 +73,7 @@ $stories = [
 .od [hidden]{display:none!important}
 .od button:focus-visible,.od input:focus-visible{outline:2px solid #f5ca7e;outline-offset:3px}
 @media(max-width:900px){.od-layout{grid-template-columns:1fr}.od-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.od-hero{min-height:210px}.od-hero h2{font-size:20px}.od-hero-inner{gap:8px}.od-hero p{font-size:13px}.od-card{gap:12px;align-items:flex-start}.od-art{width:76px;min-height:84px;font-size:32px}.od-copy h3{font-size:17px}.od-copy p{font-size:13px}.od-side{grid-template-columns:1fr}.od-heading h2{font-size:18px}.od-tab,.od-filter{padding:8px 12px}.od-latest{font-size:12px}}
+@media(max-width:600px){.od-hero{min-height:210px}.od-hero h2{font-size:20px}.od-hero-inner{gap:8px}.od-hero p{font-size:13px}.od-card{gap:12px;align-items:flex-start}.od-art{width:76px;min-height:84px;font-size:32px}.od-copy h3{font-size:17px}.od-copy p{font-size:13px}.od-side{grid-template-columns:1fr}.od-heading h2{font-size:18px}.od-tab{padding:8px 12px}.od-latest{font-size:12px}}
 </style>
 <div class="od">
 <section class="od-hero"><div class="container od-hero-inner">
@@ -86,8 +84,6 @@ $stories = [
 <div class="od-toolbar"><div class="od-tabs" role="tablist" aria-label="이야기 목록"><button type="button" class="od-tab" role="tab" aria-selected="true" data-tab="active">이야기 광장</button><button type="button" class="od-tab" role="tab" aria-selected="false" data-tab="finished">완결 작품</button><button type="button" class="od-tab" role="tab" aria-selected="false" data-tab="mine">나의 이야기</button></div><div class="od-capacity">진행 중 이야기 예시 5 / 5</div></div>
 <div class="od-layout"><div>
 <div class="od-heading"><h2 id="od-list-title">지금 이어지고 있는 이야기</h2><span class="od-preview">관리자 시안 · 예시 데이터</span></div>
-<div class="od-filters" aria-label="장르 필터"><?php foreach (['전체','판타지','미스터리','로맨스','SF','일상'] as $genre): ?><button type="button" class="od-filter" aria-pressed="<?= $genre === '전체' ? 'true' : 'false' ?>" data-genre="<?= e($genre) ?>"><?= e($genre) ?></button><?php endforeach; ?></div>
-<input class="od-search" id="od-search" type="search" placeholder="이야기 제목 검색" aria-label="이야기 제목 검색">
 <div class="od-list"><?php foreach ($stories as $story): ?><article class="od-card" data-genre="<?= e($story[0]) ?>" data-title="<?= e($story[1]) ?>"><div class="od-art <?= e($story[5]) ?>" aria-hidden="true"><?= e($story[4]) ?></div><div class="od-copy"><span class="od-genre"><?= e($story[0]) ?> · 진행 중 예시</span><h3><?= e($story[1]) ?></h3><p><?= e($story[2]) ?></p><div class="od-latest"><span>마지막 이야기</span><?= e($story[3]) ?></div></div></article><?php endforeach; ?></div>
 <div class="od-empty" id="od-empty" hidden>표시할 이야기가 없습니다.</div>
 </div><aside class="od-side">
@@ -97,11 +93,10 @@ $stories = [
 </aside></div></section></div>
 <script>
 (function(){
-var root=document.querySelector('.od'),tab='active',genre='전체';
-var tabs=root.querySelectorAll('.od-tab'),filters=root.querySelectorAll('.od-filter'),cards=root.querySelectorAll('.od-card'),search=root.querySelector('#od-search'),empty=root.querySelector('#od-empty');
-function render(){var query=search.value.trim().toLowerCase(),count=0;cards.forEach(function(card){var show=tab==='active'&&(genre==='전체'||card.dataset.genre===genre)&&card.dataset.title.toLowerCase().includes(query);card.hidden=!show;if(show)count++;});empty.hidden=count>0;empty.textContent=tab==='active'?'검색 결과가 없습니다.':'아직 등록된 이야기가 없습니다.';root.querySelector('#od-list-title').textContent=tab==='active'?'지금 이어지고 있는 이야기':tab==='finished'?'완결 작품':'나의 이야기';}
+var root=document.querySelector('.od'),tab='active';
+var tabs=root.querySelectorAll('.od-tab'),cards=root.querySelectorAll('.od-card'),empty=root.querySelector('#od-empty');
+function render(){var count=0;cards.forEach(function(card){var show=tab==='active';card.hidden=!show;if(show)count++;});empty.hidden=count>0;empty.textContent='아직 등록된 이야기가 없습니다.';root.querySelector('#od-list-title').textContent=tab==='active'?'지금 이어지고 있는 이야기':tab==='finished'?'완결 작품':'나의 이야기';}
 tabs.forEach(function(button){button.addEventListener('click',function(){tab=button.dataset.tab;tabs.forEach(function(b){b.setAttribute('aria-selected',String(b===button));});render();});});
-filters.forEach(function(button){button.addEventListener('click',function(){genre=button.dataset.genre;filters.forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});render();});});search.addEventListener('input',render);
 })();
 </script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
