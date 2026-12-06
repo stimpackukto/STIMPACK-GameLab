@@ -680,12 +680,12 @@ require __DIR__ . '/includes/header.php';
 .wow-feature-hero .opendoor-entry {
     position:absolute;z-index:3;top:18px;right:clamp(12px,2vw,38px);
     display:flex;flex-direction:column;align-items:center;gap:0;
-    width:44px;padding:0;
+    width:88px;padding:0;
     border:0;background:none;color:#ffe3a6;text-decoration:none;
     transition:transform .25s ease;
 }
 .opendoor-entry .opendoor-icon {
-    display:block;width:43.5px;height:43.5px;
+    display:block;width:87px;height:87px;
     filter:drop-shadow(0 0 12px rgba(255,188,76,.55));
     transition:filter .25s ease;
 }
@@ -693,9 +693,9 @@ require __DIR__ . '/includes/header.php';
 .opendoor-entry:hover .opendoor-icon,.opendoor-entry:focus-visible .opendoor-icon {filter:drop-shadow(0 0 22px rgba(255,204,110,.9));}
 .wow-feature-hero .opendoor-entry:focus-visible {outline:2px solid #ffe3a6;outline-offset:4px;border-radius:12px;}
 @media(max-width:1100px){
-    .wow-feature-hero .opendoor-entry {position:relative;top:auto;right:auto;align-self:flex-end;margin:0 0 12px;width:44px;padding:0;}
+    .wow-feature-hero .opendoor-entry {position:relative;top:auto;right:auto;align-self:flex-end;margin:0 0 12px;width:88px;padding:0;}
     .wow-feature-hero .hero-content {display:flex;flex-direction:column;}
-    .opendoor-entry .opendoor-icon {width:28px;height:28px;}
+    .opendoor-entry .opendoor-icon {width:56px;height:56px;}
 }
 @media(prefers-reduced-motion:reduce){.wow-feature-hero .opendoor-entry,.opendoor-entry .opendoor-icon{transition:none;}}
 
