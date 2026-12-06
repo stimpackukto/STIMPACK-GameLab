@@ -44,41 +44,61 @@ class BrainP2P extends EventTarget{
     channel.onclose=()=>{if(gen===this.generation){if(this.state==='connected'){this.closeLocal();this.setState('closed');this.emit('disconnect','peer_closed')}else this.rejectConnect?.(Error('peer_closed'))}};
     channel.onerror=()=>this.emit('error','channel_error');
    };
-   pc.onconnectionstatechange=()=>{if(gen!==this.generation)return;if(pc.connectionState==='failed'){if(this.state==='connected'){this.closeLocal();this.setState('failed');this.emit('disconnect','connection_failed')}else this.rejectConnect?.(Error('connection_failed'))}};
+   pc.onconnectionstatechange=()=>{if(gen!==this.generation)return;if(pc.connectionState==='failed'){if(this.state==='connected'){this.closeLocal();this.setState('failed');this.emit('disconnect','connection_failed')}else this.diagnostic('초기 연결 실패 상태 · 후보 교환 계속')}};
    pc.ondatachannel=e=>attach(e.channel);
    for(const [event,prop] of [['signalingstatechange','signalingState'],['icegatheringstatechange','iceGatheringState'],['connectionstatechange','connectionState']])pc.addEventListener(event,()=>{if(gen===this.generation)this.diagnostic(prop+': '+pc[prop])});
    pc.addEventListener('icecandidateerror',e=>{if(gen===this.generation)this.diagnostic('STUN 오류 '+e.errorCode+' · '+(e.url||'서버 미상'))});
    pc.addEventListener('iceconnectionstatechange',()=>{if(gen===this.generation)this.diagnostic('ICE 연결 상태: '+pc.iceConnectionState)});
    const signalDeadline=Date.now()+100000;
-   const waitSignal=async field=>{
-    this.diagnostic(field+' 수신 대기');
-    while(!this.room[field]){
-     check();if(Date.now()>signalDeadline)throw Error('signal_timeout');
-     const p=await this.api('poll',null,{id:this.room.id});check();this.room=p.room;if(this.room.state!=='matched')throw Error('peer_left');if(!this.room[field])await sleep(1000);
-    }this.diagnostic(field+' 수신 완료');return this.room[field];
+   let seq=0,after=0,localQueue=[],remoteQueue=[],sentDescription=false,remoteApplied=false,opened=false;
+   channelOpen.then(()=>{opened=true},()=>{});
+   pc.addEventListener('icecandidate',e=>{
+    if(gen!==this.generation||!e.candidate||!e.candidate.candidate)return;
+    if(seq>=128)return;
+    localQueue.push({seq:++seq,candidate:e.candidate.toJSON()});
+    this.diagnostic('ICE 후보 생성: '+(e.candidate.type||'unknown'));
+   });
+   const sendDescription=async desc=>{
+    await pc.setLocalDescription(desc);check();
+    this.diagnostic(desc.type+' 즉시 전송 (Trickle ICE)');
+    await this.api(desc.type,{id:this.room.id,sdp:desc.sdp});check();sentDescription=true;
+    this.diagnostic(desc.type+' 저장 완료');
    };
-   const gather=async description=>{
-    this.diagnostic(description.type+' 생성 · ICE 후보 수집 시작');await pc.setLocalDescription(description);check();
-    if(pc.iceGatheringState!=='complete')await new Promise((resolve,reject)=>{
-     const done=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timer);pc.removeEventListener('icegatheringstatechange',done);resolve()}};
-     const timer=setTimeout(()=>{pc.removeEventListener('icegatheringstatechange',done);resolve()},25000);
-     pc.addEventListener('icegatheringstatechange',done);done();
-    });
-    check();const sdp=pc.localDescription.sdp;
-    const types=Array.from(sdp.matchAll(/^a=candidate:.*? typ (\w+)/gm),m=>m[1]);
-    this.diagnostic('ICE 후보 '+types.length+'개: '+(types.join(', ')||'없음'));
-    if(!types.length)throw Error('ice_no_candidates');
-    return sdp;
+   const applyRemote=async(type,sdp)=>{
+    await pc.setRemoteDescription({type,sdp});check();remoteApplied=true;
+    this.diagnostic(type+' 적용 완료');
    };
    if(this.room.role==='host'){
     attach(pc.createDataChannel('brain-v1',{ordered:true}));
-    const sdp=await gather(await pc.createOffer());check();this.diagnostic('Offer 서버 전송');await this.api('offer',{id:this.room.id,sdp});check();this.diagnostic('Offer 저장 완료');
-    await pc.setRemoteDescription({type:'answer',sdp:await waitSignal('answer')});check();this.diagnostic('Answer 적용 완료');
-   }else{
-    await pc.setRemoteDescription({type:'offer',sdp:await waitSignal('offer')});check();this.diagnostic('Offer 적용 완료');
-    const sdp=await gather(await pc.createAnswer());check();this.diagnostic('Answer 서버 전송');await this.api('answer',{id:this.room.id,sdp});check();this.diagnostic('Answer 저장 완료');
+    await sendDescription(await pc.createOffer());
    }
-   this.diagnostic('DataChannel 연결 대기');let timer;try{await Promise.race([channelOpen,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('connection_timeout')),40000)})])}finally{clearTimeout(timer)}
+   while(!opened){
+    check();if(Date.now()>signalDeadline)throw Error('connection_timeout');
+    if(sentDescription){
+     while(localQueue.length){
+      const item=localQueue[0];await this.api('ice',{id:this.room.id,...item});check();localQueue.shift();
+      this.diagnostic('ICE 후보 전송 #'+item.seq);
+     }
+    }
+    const p=await this.api('poll',null,{id:this.room.id,after});check();this.room=p.room;
+    if(this.room.state!=='matched')throw Error('peer_left');
+    for(const item of p.ice||[]){if(item.seq>after){remoteQueue.push(item);after=item.seq}}
+    if(!remoteApplied){
+     if(this.room.role==='host'&&this.room.answer)await applyRemote('answer',this.room.answer);
+     if(this.room.role==='guest'&&this.room.offer){
+      await applyRemote('offer',this.room.offer);
+      await sendDescription(await pc.createAnswer());
+     }
+    }
+    if(remoteApplied){
+     while(remoteQueue.length){
+      const item=remoteQueue.shift();
+      try{await pc.addIceCandidate(item.candidate);check();this.diagnostic('상대 ICE 후보 적용 #'+item.seq)}
+      catch(err){check();this.diagnostic('상대 ICE 후보 적용 오류: '+err.name)}
+     }
+    }
+    if(!opened)await Promise.race([sleep(350),channelOpen]);
+   }
    check();this.setState('connected');return this.room;
   }catch(err){
    if(gen===this.generation){this.diagnostic('실패: '+err.message);const id=this.room?.id;this.closeLocal();this.setState('failed');if(id)await this.api('leave',{id}).catch(()=>{});this.emit('error',err.message)}
