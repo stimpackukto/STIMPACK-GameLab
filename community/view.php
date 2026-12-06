@@ -13,6 +13,41 @@ if ($postId <= 0) {
 }
 
 
+$isAdmin = gamelab_is_admin();
+$deleteError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_post') {
+    gamelab_require_admin();
+    if (!gamelab_verify_csrf((string)($_POST['csrf'] ?? ''))) {
+        http_response_code(403);
+        exit('잘못된 요청입니다. 페이지를 새로고침해 주세요.');
+    }
+    $db = null;
+    try {
+        $db = gamelab_db();
+        $db->beginTransaction();
+        $stmt = $db->prepare('SELECT id FROM gamelab_community_posts WHERE id = ? FOR UPDATE');
+        $stmt->execute([$postId]);
+        if (!$stmt->fetchColumn()) {
+            $db->rollBack();
+            http_response_code(404);
+            exit('글을 찾을 수 없습니다.');
+        }
+        $stmt = $db->prepare('DELETE FROM gamelab_community_comments WHERE post_id = ? AND parent_id > 0');
+        $stmt->execute([$postId]);
+        $stmt = $db->prepare('DELETE FROM gamelab_community_comments WHERE post_id = ?');
+        $stmt->execute([$postId]);
+        $stmt = $db->prepare('DELETE FROM gamelab_community_posts WHERE id = ?');
+        $stmt->execute([$postId]);
+        $db->commit();
+        header('Location: /community/', true, 303);
+        exit;
+    } catch (Throwable $e) {
+        if ($db instanceof PDO && $db->inTransaction()) $db->rollBack();
+        error_log('[community-delete] ' . $e->getMessage());
+        $deleteError = '게시글 삭제에 실패했습니다.';
+    }
+}
+
 $comments = [];
 $commentError = '';
 $email = gamelab_login_email();
@@ -21,7 +56,7 @@ $sub = trim((string)($google['sub'] ?? ''));
 $identity = $sub !== '' ? $sub : ($email !== '' ? 'email:' . hash('sha256', $email) : '');
 $name = trim((string)($google['name'] ?? ''));
 if ($name === '' && $email !== '') $name = explode('@', $email)[0];
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') !== 'delete_post') {
     try {
         if (!$email || !$identity) throw new RuntimeException('구글 로그인이 필요합니다.');
         if (!gamelab_verify_csrf((string)($_POST['csrf'] ?? ''))) throw new RuntimeException('요청이 만료되었습니다.');
@@ -274,7 +309,17 @@ require dirname(__DIR__) . '/includes/header.php';
                         <?php endif; ?>
                     </section>
 
+                    <?php if ($deleteError !== ''): ?>
+                        <p role="alert"><?= e($deleteError) ?></p>
+                    <?php endif; ?>
                     <div class="community-post-actions">
+                        <?php if ($isAdmin): ?>
+                            <form method="post" action="/community/view.php?id=<?= $postId ?>" onsubmit="return confirm('이 게시글과 댓글을 삭제하시겠습니까?');">
+                                <input type="hidden" name="csrf" value="<?= e(gamelab_csrf_token()) ?>">
+                                <input type="hidden" name="action" value="delete_post">
+                                <button type="submit" class="button secondary" style="color:#ffaaaa;border-color:#b85b5b">게시글 삭제</button>
+                            </form>
+                        <?php endif; ?>
                         <a
                             class="button secondary"
                             href="/community/"
