@@ -1,6 +1,18 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/config.php';
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+$openDoorEmail = (string) ($_SESSION['google_user']['email'] ?? $_SESSION['user']['email'] ?? $_SESSION['google_email'] ?? $_SESSION['email'] ?? '');
+$isOpenDoorAdmin = ($_SESSION['gamelab_admin'] ?? false) === true
+    || strcasecmp(trim($openDoorEmail), 'esotarsound@gmail.com') === 0;
+header('Cache-Control: private, no-store');
+if (!$isOpenDoorAdmin) {
+    http_response_code(403);
+    exit('오픈도어는 현재 개발 중입니다. 운영자만 접근할 수 있습니다.');
+}
+
 $pageTitle = '오픈도어 · 이어가는 이야기';
 require __DIR__ . '/../includes/header.php';
 ?>
