@@ -98,6 +98,14 @@ require dirname(__DIR__) . '/includes/header.php';
             게임과 앱, 개발 과정과 테스트 이야기부터 자유로운 의견까지
             STIMPACK GAME LAB의 모든 이야기를 한곳에서 나누는 공간입니다.
         </p>
+        <aside class="community-policy-notice" aria-label="커뮤니티 이용 안내">
+            <strong>비공개 테스터 모집 안내</strong>
+            <p>
+                비공개 테스터 모집은 <a href="/test/">비공개 테스트 페이지</a>를 이용해 주세요.
+                <br>
+                커뮤니티에 등록된 비공개 테스터 모집 글은 운영자가 별도 안내 없이 삭제할 수 있습니다.
+            </p>
+        </aside>
     </div>
 </section>
 
@@ -213,5 +221,37 @@ require dirname(__DIR__) . '/includes/header.php';
 
     </div>
 </section>
+
+<style>
+.community-hero .community-policy-notice {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border: 1px solid #ba8a48;
+    border-left: 4px solid #ffc66d;
+    border-radius: 10px;
+    background: rgba(13, 30, 46, .94);
+}
+.community-hero .community-policy-notice strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #ffc66d;
+    font-size: 16px;
+    font-weight: 800;
+}
+.community-hero .community-policy-notice p {
+    margin: 0;
+    color: #f0f5fb;
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: none;
+    overflow-wrap: anywhere;
+}
+.community-hero .community-policy-notice a {
+    color: #7fd6ff;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+</style>
 
 <?php require dirname(__DIR__) . '/includes/footer.php'; ?>
