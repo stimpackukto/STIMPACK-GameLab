@@ -676,53 +676,33 @@ require __DIR__ . '/includes/header.php';
 
 }
 
-/* OpenDoor entry badge: scoped to the home WOW hero. */
+/* OpenDoor: standalone illuminated portal emblem. */
 .wow-feature-hero .opendoor-entry {
-    position:absolute;
-    z-index:3;
-    top:36px;
-    right:clamp(24px,5vw,100px);
-    display:flex;
-    align-items:center;
-    gap:16px;
-    padding:20px 24px;
-    border:1px solid #e2b66c;
-    border-radius:16px;
-    background:linear-gradient(135deg,rgba(40,30,19,.96),rgba(6,19,30,.94));
-    color:#fff3dc;
-    text-decoration:none;
-    box-shadow:0 0 26px rgba(255,190,83,.28),inset 0 0 18px rgba(255,190,83,.08);
-    transition:transform .2s,box-shadow .2s;
-}
-.wow-feature-hero .opendoor-entry:hover,
-.wow-feature-hero .opendoor-entry:focus-visible {
-    transform:translateY(-3px);
-    box-shadow:0 0 38px rgba(255,190,83,.55);
-    outline:2px solid #ffdc9b;
-    outline-offset:3px;
+    position:absolute;z-index:3;top:18px;right:clamp(12px,2vw,38px);
+    display:flex;flex-direction:column;align-items:center;gap:0;
+    width:190px;padding:0 6px 10px;
+    border:0;background:none;color:#ffe3a6;text-decoration:none;
+    transition:transform .25s ease;
 }
 .opendoor-entry .opendoor-icon {
-    flex:none;width:48px;height:58px;color:#ffd38b;
-    filter:drop-shadow(0 0 9px rgba(255,190,83,.8));
+    display:block;width:174px;height:174px;
+    filter:drop-shadow(0 0 12px rgba(255,188,76,.55));
+    transition:filter .25s ease;
 }
-.opendoor-entry .opendoor-label {display:grid;gap:3px;}
-.opendoor-entry .opendoor-label strong {font-size:24px;line-height:1.15;letter-spacing:.08em;color:#ffd38b;}
-.opendoor-entry .opendoor-label b {font-size:16px;color:#fff3dc;}
-.opendoor-entry .opendoor-label small {font-size:12px;color:#e7cfaa;}
-.opendoor-entry .opendoor-arrow {font-size:22px;color:#ffd38b;}
+.opendoor-entry .opendoor-label {display:grid;gap:4px;text-align:center;text-shadow:0 2px 5px #000,0 0 12px #000;}
+.opendoor-entry .opendoor-label strong {font-size:19px;line-height:1.2;letter-spacing:.12em;color:#ffe3a6;}
+.opendoor-entry .opendoor-label b {font-size:14px;color:#fff5df;}
+.wow-feature-hero .opendoor-entry:hover,.wow-feature-hero .opendoor-entry:focus-visible {transform:translateY(-4px) scale(1.04);}
+.opendoor-entry:hover .opendoor-icon,.opendoor-entry:focus-visible .opendoor-icon {filter:drop-shadow(0 0 22px rgba(255,204,110,.9));}
+.wow-feature-hero .opendoor-entry:focus-visible {outline:2px solid #ffe3a6;outline-offset:4px;border-radius:12px;}
 @media(max-width:1100px){
-    .wow-feature-hero .opendoor-entry {
-        position:relative;top:auto;right:auto;
-        align-self:flex-start;margin:0 0 20px;width:fit-content;max-width:100%;
-        padding:12px 16px;
-    }
+    .wow-feature-hero .opendoor-entry {position:relative;top:auto;right:auto;align-self:flex-end;margin:0 0 12px;width:132px;padding:0;}
     .wow-feature-hero .hero-content {display:flex;flex-direction:column;}
-    .opendoor-entry .opendoor-icon {width:34px;height:42px;}
-    .opendoor-entry .opendoor-label strong {font-size:19px;}
+    .opendoor-entry .opendoor-icon {width:112px;height:112px;}
+    .opendoor-entry .opendoor-label strong {font-size:15px;}
+    .opendoor-entry .opendoor-label b {font-size:12px;}
 }
-@media(prefers-reduced-motion:reduce){
-    .wow-feature-hero .opendoor-entry {transition:none;}
-}
+@media(prefers-reduced-motion:reduce){.wow-feature-hero .opendoor-entry,.opendoor-entry .opendoor-icon{transition:none;}}
 
 </style>
 
@@ -749,17 +729,25 @@ require __DIR__ . '/includes/header.php';
 
     <div class="container hero-content">
 
-        <a class="opendoor-entry" href="/opendoor/" aria-label="오픈도어 이어가는 이야기 입장">
-            <svg class="opendoor-icon" aria-hidden="true" viewBox="0 0 40 48" fill="none">
-                <path d="M7 44V4h26v40M7 4l20 7v33L7 44Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                <circle cx="22" cy="26" r="1.5" fill="currentColor"/>
+        <a class="opendoor-entry" href="/opendoor/" aria-label="오픈도어 이어가는 이야기 입장" title="오픈도어 · 이어가는 이야기">
+            <svg class="opendoor-icon" aria-hidden="true" viewBox="0 0 180 180" fill="none">
+                <defs>
+                    <radialGradient id="od-aura"><stop stop-color="#ffe5a0" stop-opacity=".65"/><stop offset="1" stop-color="#ffb744" stop-opacity="0"/></radialGradient>
+                    <linearGradient id="od-light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9d7"/><stop offset=".55" stop-color="#ffda80"/><stop offset="1" stop-color="#c77b28"/></linearGradient>
+                    <linearGradient id="od-bronze"><stop stop-color="#ffe0a0"/><stop offset=".3" stop-color="#805025"/><stop offset=".65" stop-color="#e7b568"/><stop offset="1" stop-color="#573419"/></linearGradient>
+                    <linearGradient id="od-wood"><stop stop-color="#754a2c"/><stop offset="1" stop-color="#211c23"/></linearGradient>
+                </defs>
+                <circle cx="90" cy="88" r="85" fill="url(#od-aura)"/>
+                <path d="M47 143V62a43 43 0 0 1 86 0v81Z" fill="#191b23" stroke="url(#od-bronze)" stroke-width="8"/>
+                <path d="M55 143V62a35 35 0 0 1 70 0v81Z" fill="url(#od-light)" stroke="#ffe4a2" stroke-width="2"/>
+                <path d="M59 142V48l-29 15v94Z" fill="url(#od-wood)" stroke="url(#od-bronze)" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M36 69l17-9v34l-17 7ZM36 109l17-9v33l-17 11Z" stroke="#d9a763" stroke-opacity=".8" stroke-width="1.5"/>
+                <circle cx="51" cy="99" r="3" fill="#fff0b4"/>
+                <path d="M29 157h112M43 162h88" stroke="#ffd88a" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+                <path d="M68 144l-14 22h85l-16-22Z" fill="#ffda80" opacity=".18"/>
+                <path d="M100 43v14m-7-7h14M145 74v10m-5-5h10M76 21v8m-4-4h8" stroke="#fff3bf" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
-            <span class="opendoor-label">
-                <strong>OPEN DOOR</strong>
-                <b>이어가는 이야기</b>
-                <small>당신의 한마디가 이야기를 엽니다.</small>
-            </span>
-            <span class="opendoor-arrow" aria-hidden="true">›</span>
+            <span class="opendoor-label"><strong>OPEN DOOR</strong><b>이어가는 이야기</b></span>
         </a>
 
 
