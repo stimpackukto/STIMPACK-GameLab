@@ -13,19 +13,22 @@ class BrainP2P extends EventTarget{
   const response=await fetch(this.endpoint+'?'+new URLSearchParams({action,...query}),{credentials:'same-origin',cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json','X-Brain-CSRF':this.csrf||''},body:JSON.stringify({action,...body})}:{})});
   const d=await response.json();if(!response.ok||!d.ok)throw Error(d.error||'server_error');return d;
  }
- async join(game,mode){
+ async listRooms(game,mode){return (await this.api('rooms',null,{game,mode})).rooms}
+ async createRoom(game,mode){return this.join(game,mode,{action:'create'})}
+ async enterRoom(game,mode,id){return this.join(game,mode,{action:'enter',id})}
+ async join(game,mode,{action='join',id=null}={}){
   if(this.state!=='idle'&&this.state!=='closed'&&this.state!=='failed')throw Error('already_active');
   const gen=++this.generation;this.room=null;this.setState('matching');
   const check=()=>{if(gen!==this.generation)throw Error('cancelled')};
   try{
    this.diagnostic('로그인 확인 요청');const session=await this.api('session');check();if(!session.loggedIn)throw Error('login_required');this.csrf=session.csrf;
-   this.diagnostic('로그인 확인 완료 · 매칭 요청');const joined=await this.api('join',{game,mode});
+   this.diagnostic('로그인 확인 완료 · 매칭 요청');const joined=await this.api(action,{game,mode,...(id?{id}:{})});
    if(gen!==this.generation){await this.api('leave',{id:joined.room.id}).catch(()=>{});throw Error('cancelled')}
    this.room=joined.room;this.diagnostic('매칭 응답: '+this.room.state+' / '+this.room.role);
    const deadline=Date.now()+90000;
    while(this.room.state==='waiting'){
-    if(Date.now()>deadline)throw Error('match_timeout');
-    await sleep(1500);check();const p=await this.api('poll',null,{id:this.room.id});check();this.room=p.room;
+    if(action!=='create'&&Date.now()>deadline)throw Error('match_timeout');
+    await sleep(action==='create'?2500:1500);check();const p=await this.api('poll',null,{id:this.room.id,...(action==='create'?{keep:'1'}:{})});check();this.room=p.room;
    }
    if(this.room.state!=='matched')throw Error('peer_left');
    this.diagnostic('매칭 성공 · '+this.room.role);this.setState('connecting');this.emit('match',this.room);
