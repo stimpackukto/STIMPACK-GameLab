@@ -691,6 +691,8 @@ require __DIR__ . '/includes/header.php';
 }
 .wow-feature-hero .opendoor-entry:hover,.wow-feature-hero .opendoor-entry:focus-visible {transform:translateY(-4px) scale(1.04);}
 .opendoor-entry:hover .opendoor-icon,.opendoor-entry:focus-visible .opendoor-icon {filter:drop-shadow(0 0 22px rgba(255,204,110,.9));}
+.wow-feature-hero .opendoor-entry[aria-disabled="true"]:hover {transform:none;}
+.opendoor-entry[aria-disabled="true"]:hover .opendoor-icon {filter:inherit;}
 .wow-feature-hero .opendoor-entry:focus-visible {outline:2px solid #ffe3a6;outline-offset:4px;border-radius:12px;}
 @media(max-width:1100px){
     .wow-feature-hero .opendoor-entry {position:relative;top:auto;right:auto;align-self:flex-end;margin:0 0 12px;width:88px;padding:0;}
@@ -724,7 +726,7 @@ require __DIR__ . '/includes/header.php';
 
     <div class="container hero-content">
 
-        <a class="opendoor-entry" href="/opendoor/" aria-label="오픈도어 이어가는 이야기 입장" title="오픈도어 · 이어가는 이야기">
+        <a class="opendoor-entry" <?php if ($isGameLabAdmin): ?>href="/opendoor/" aria-label="오픈도어 이어가는 이야기 입장" title="오픈도어 · 이어가는 이야기"<?php else: ?>role="link" aria-disabled="true" aria-label="오픈도어 개발 중" title="오픈도어 · 개발 중" style="cursor:not-allowed"<?php endif; ?>>
             <svg class="opendoor-icon" aria-hidden="true" viewBox="0 0 180 180" fill="none">
                 <defs>
                     <radialGradient id="od-aura"><stop stop-color="#ffe5a0" stop-opacity=".65"/><stop offset="1" stop-color="#ffb744" stop-opacity="0"/></radialGradient>
