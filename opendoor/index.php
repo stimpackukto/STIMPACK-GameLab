@@ -21,6 +21,12 @@ require __DIR__ . '/../includes/header.php';
 $stories = [
  ['판타지','잊혀진 왕국의 문','오래된 지도에 없던 왕국의 문이 다시 모습을 드러냈다.','문 너머에서 누군가 내 이름을 불렀다.','♜','castle'],
 ];
+$entries = [
+ ['푸른바람','푸','#365b80','오래된 지도에 없던 왕국의 문이 다시 모습을 드러냈다.','오전 9:10', [['별바라기','시작부터 궁금해지네요.']]],
+ ['별빛연금술사','별','#705681','문에는 희미하게 빛나는 문양이 새겨져 있었다. 가까이 다가가자 낯선 소리가 들려왔다.','오전 9:18', [['달빛여행자','문양이 무슨 뜻일까요?'],['푸른바람','다음 이야기가 기대됩니다.']]],
+ ['그림자여행자','그','#405e64','나는 조심스럽게 손을 뻗었다. 문이 저절로 열리기 시작했다.','오전 9:25', []],
+ ['달빛여행자','달','#786044','문 너머에서 누군가 내 이름을 불렀다.','오전 9:32', [['별바라기','여기서 반전이 나오나요?']]],
+];
 ?>
 <style>
 .od{--gold:#f5ca7e;--line:#28475d;--muted:#a8bccd;color:#eef5fa;padding-bottom:48px}
@@ -66,6 +72,29 @@ $stories = [
 .od button:focus-visible,.od input:focus-visible{outline:2px solid #f5ca7e;outline-offset:3px}
 @media(max-width:900px){.od-layout{grid-template-columns:1fr}.od-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.od-hero{min-height:210px}.od-hero h2{font-size:20px}.od-hero-inner{gap:8px}.od-hero p{font-size:13px}.od-card{gap:12px;align-items:flex-start}.od-art{width:76px;min-height:84px;font-size:32px}.od-copy h3{font-size:17px}.od-copy p{font-size:13px}.od-side{grid-template-columns:1fr}.od-heading h2{font-size:18px}.od-tab{padding:8px 12px}.od-latest{font-size:12px}}
+ 
+.od-thread{margin-top:24px;border:1px solid var(--line);border-radius:14px;background:#0a1c2a;padding:20px}
+.od-thread-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.od-thread-head h2{font-size:20px;margin:0}
+.od-thread-head small,.od-meta{font-size:12px;color:var(--muted)}
+.od-message{display:flex;align-items:flex-start;gap:12px;margin:0 0 22px}
+.od-avatar{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}
+.od-message-content{flex:1;min-width:0}
+.od-author{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-size:14px;font-weight:700}
+.od-sequence{font-size:11px;color:#8cb4cc;font-weight:400}
+.od-bubble{position:relative;width:fit-content;max-width:100%;background:#193447;border:1px solid #34566e;border-radius:4px 14px 14px 14px;padding:13px 17px;font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.od-message:nth-child(even) .od-bubble{background:#203b43;border-color:#385a60}
+.od-reaction{display:flex;align-items:center;gap:12px;margin-top:5px}
+.od-comments{font-size:13px;color:var(--gold)}
+.od-comments summary{cursor:pointer;width:fit-content;padding:6px 0}
+.od-comments ul{list-style:none;margin:5px 0 0;padding:10px 13px;background:#081722;border:1px solid var(--line);border-radius:10px;color:#c9d8e5}
+.od-comments li+li{margin-top:8px}
+.od-comments b{color:#9fd0ec;margin-right:8px;font-size:12px}
+.od-compose{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+.od-compose textarea{display:block;width:100%;min-height:82px;resize:vertical;background:#081722;border:1px solid var(--line);border-radius:10px;padding:12px;color:#dce9f2;font:inherit}
+.od-compose-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.od-compose-actions button{padding:10px 18px;border-radius:8px;background:#28516a;color:#d1e4ef;border:1px solid #37647e;cursor:not-allowed!important}
+@media(max-width:600px){.od-thread{padding:12px}.od-avatar{width:34px;height:34px}.od-message{gap:8px}.od-bubble{padding:10px 12px;font-size:14px}.od-thread-head h2{font-size:17px}}
 </style>
 <div class="od">
 <section class="od-hero"><div class="container od-hero-inner">
@@ -77,17 +106,42 @@ $stories = [
 <div class="od-layout"><div>
 <div class="od-heading"><h2 id="od-list-title">현재 이어가는 이야기</h2><span class="od-preview">관리자 시안 · 예시 데이터</span></div>
 <div class="od-list"><?php foreach ($stories as $story): ?><article class="od-card" data-genre="<?= e($story[0]) ?>" data-title="<?= e($story[1]) ?>"><div class="od-art <?= e($story[5]) ?>" aria-hidden="true"><?= e($story[4]) ?></div><div class="od-copy"><span class="od-genre"><?= e($story[0]) ?> · 진행 중 예시</span><h3><?= e($story[1]) ?></h3><p><?= e($story[2]) ?></p><div class="od-latest"><span>마지막 이야기</span><?= e($story[3]) ?></div></div></article><?php endforeach; ?></div>
+<section class="od-thread" id="od-thread" aria-label="이어가는 이야기">
+    <div class="od-thread-head"><h2>이야기 이어가기</h2><small>이야기 <?= count($entries) ?>개 · 예시</small></div>
+    <div class="od-messages">
+        <?php foreach ($entries as $i => $entry): ?>
+        <article class="od-message">
+            <div class="od-avatar" style="background:<?= e($entry[2]) ?>" aria-hidden="true"><?= e($entry[1]) ?></div>
+            <div class="od-message-content">
+                <div class="od-author"><?= e($entry[0]) ?> <span class="od-sequence">#<?= str_pad((string)($i+1),3,'0',STR_PAD_LEFT) ?></span></div>
+                <div class="od-bubble"><?= e($entry[3]) ?></div>
+                <div class="od-reaction"><span class="od-meta"><?= e($entry[4]) ?></span>
+                    <details class="od-comments"><summary>💬 댓글 <?= count($entry[5]) ?></summary>
+                        <ul><?php if (!$entry[5]): ?><li>아직 댓글이 없습니다.</li><?php endif; ?>
+                        <?php foreach ($entry[5] as $comment): ?><li><b><?= e($comment[0]) ?></b><?= e($comment[1]) ?></li><?php endforeach; ?></ul>
+                        <p class="od-meta">댓글 작성 기능 준비 중</p>
+                    </details>
+                </div>
+            </div>
+        </article>
+        <?php endforeach; ?>
+    </div>
+    <div class="od-compose">
+        <textarea disabled aria-label="다음 이야기 작성" placeholder="다음 이야기를 이어주세요…"></textarea>
+        <div class="od-compose-actions"><span class="od-meta">계정당 하루 1회 · 작성 기능 준비 중</span><button type="button" disabled>이야기 이어가기</button></div>
+    </div>
+</section>
 <div class="od-empty" id="od-empty" hidden>표시할 이야기가 없습니다.</div>
 </div><aside class="od-side">
 <div class="od-panel"><h3>새 이야기 시작</h3><p>한 번에 하나의 이야기만 진행합니다. 현재 이야기가 종결되면 새로운 이야기를 시작할 수 있습니다.</p><div class="od-slots" aria-label="이야기 한 자리 사용 중"><span>현재 이야기 진행 중</span></div><button class="od-start" type="button" disabled>새 이야기 시작 · 진행 중</button><p>등록 기능은 준비 중입니다.</p></div>
 <div class="od-panel"><h3>오픈도어 이용 안내</h3><ul><li>정식 공개 후 누구나 이야기 열람.</li><li>로그인 계정당 하루 한 번 이어쓰기.</li><li>각 이야기 말풍선에 댓글 참여.</li><li>시간 경과로 강제 종결하지 않습니다.</li></ul></div>
-<div class="od-panel"><h3>모두가 공동 작가입니다</h3><p>누군가 남긴 이야기에 당신의 한마디를 더하세요. 다음 이야기는 누구도 예측할 수 없습니다.</p><p>현재 관리자 화면 시안입니다. 등록, 상세 보기, 댓글 및 종결 기능은 아직 연결되지 않았습니다.</p></div>
+<div class="od-panel"><h3>모두가 공동 작가입니다</h3><p>누군가 남긴 이야기에 당신의 한마디를 더하세요. 다음 이야기는 누구도 예측할 수 없습니다.</p><p>현재 관리자 화면 시안입니다. 등록, 이어쓰기, 댓글 및 종결 기능은 아직 연결되지 않았습니다.</p></div>
 </aside></div></section></div>
 <script>
 (function(){
 var root=document.querySelector('.od'),tab='active';
 var tabs=root.querySelectorAll('.od-tab'),cards=root.querySelectorAll('.od-card'),empty=root.querySelector('#od-empty');
-function render(){var count=0;cards.forEach(function(card){var show=tab==='active';card.hidden=!show;if(show)count++;});empty.hidden=count>0;empty.textContent='아직 등록된 이야기가 없습니다.';root.querySelector('#od-list-title').textContent=tab==='active'?'지금 이어지고 있는 이야기':tab==='finished'?'완결 작품':'나의 이야기';}
+function render(){root.querySelector('#od-thread').hidden=tab!=='active';var count=0;cards.forEach(function(card){var show=tab==='active';card.hidden=!show;if(show)count++;});empty.hidden=count>0;empty.textContent='아직 등록된 이야기가 없습니다.';root.querySelector('#od-list-title').textContent=tab==='active'?'지금 이어지고 있는 이야기':tab==='finished'?'완결 작품':'나의 이야기';}
 tabs.forEach(function(button){button.addEventListener('click',function(){tab=button.dataset.tab;tabs.forEach(function(b){b.setAttribute('aria-selected',String(b===button));});render();});});
 })();
 </script>
