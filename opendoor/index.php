@@ -19,7 +19,7 @@ require __DIR__ . '/../includes/header.php';
 <?php
 // 화면 검토용 예시 데이터. 실제 게시물 및 통계가 아닙니다.
 $stories = [
- ['판타지','잊혀진 왕국의 문','오래된 지도에 없던 왕국의 문이 다시 모습을 드러냈다.','문 너머에서 누군가 내 이름을 불렀다.','♜','castle'],
+ ['판타지','잊혀진 왕국의 문','백 년 전, 하룻밤 사이에 사라진 왕국이 있었다. 사람들은 그곳이 전설에 불과하다고 믿었지만, 어느 날 나는 할아버지가 남긴 낡은 지도에서 왕국으로 향하는 길을 발견했다. 지도에 표시된 숲을 찾아갔을 때, 아무것도 없어야 할 자리에 오래된 돌문이 서 있었다.','문 너머에서 누군가 내 이름을 불렀다.','♜','castle'],
 ];
 $entries = [
  ['푸른바람','푸','#365b80','오래된 지도에 없던 왕국의 문이 다시 모습을 드러냈다.','오전 9:10', [['별바라기','시작부터 궁금해지네요.']]],
@@ -95,6 +95,9 @@ $entries = [
 .od-compose-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .od-compose-actions button{padding:10px 18px;border-radius:8px;background:#28516a;color:#d1e4ef;border:1px solid #37647e;cursor:not-allowed!important}
 @media(max-width:600px){.od-thread{padding:12px}.od-avatar{width:34px;height:34px}.od-message{gap:8px}.od-bubble{padding:10px 12px;font-size:14px}.od-thread-head h2{font-size:17px}}
+.od-intro-label{color:var(--gold);font-size:13px;font-weight:700;margin:0 0 8px}
+.od-copy .od-intro{line-height:1.85;overflow-wrap:anywhere}
+.od-copy .od-join-hint{font-size:13px;color:#a8bccd;line-height:1.65;margin:0 0 14px}
 </style>
 <div class="od">
 <section class="od-hero"><div class="container od-hero-inner">
@@ -105,7 +108,7 @@ $entries = [
 <div class="od-toolbar"><div class="od-tabs" role="tablist" aria-label="이야기 목록"><button type="button" class="od-tab" role="tab" aria-selected="true" data-tab="active">이야기 광장</button><button type="button" class="od-tab" role="tab" aria-selected="false" data-tab="finished">완결 작품</button><button type="button" class="od-tab" role="tab" aria-selected="false" data-tab="mine">나의 이야기</button></div><div class="od-capacity">진행 중 이야기 예시 1 / 1</div></div>
 <div class="od-layout"><div>
 <div class="od-heading"><h2 id="od-list-title">현재 이어가는 이야기</h2><span class="od-preview">관리자 시안 · 예시 데이터</span></div>
-<div class="od-list"><?php foreach ($stories as $story): ?><article class="od-card" data-genre="<?= e($story[0]) ?>" data-title="<?= e($story[1]) ?>"><div class="od-art <?= e($story[5]) ?>" aria-hidden="true"><?= e($story[4]) ?></div><div class="od-copy"><span class="od-genre"><?= e($story[0]) ?> · 진행 중 예시</span><h3><?= e($story[1]) ?></h3><p><?= e($story[2]) ?></p><div class="od-latest"><span>마지막 이야기</span><?= e($story[3]) ?></div></div></article><?php endforeach; ?></div>
+<div class="od-list"><?php foreach ($stories as $story): ?><article class="od-card" data-genre="<?= e($story[0]) ?>" data-title="<?= e($story[1]) ?>"><div class="od-art <?= e($story[5]) ?>" aria-hidden="true"><?= e($story[4]) ?></div><div class="od-copy"><span class="od-genre"><?= e($story[0]) ?> · 진행 중 예시</span><h3><?= e($story[1]) ?></h3><div class="od-intro-label">이야기의 시작</div><p class="od-intro"><?= e($story[2]) ?></p><p class="od-join-hint">당신이라면 이 이야기의 다음 장면을 어떻게 이어가겠습니까? 아래 이야기를 읽고 자유롭게 참여해 보세요.</p><div class="od-latest"><span>마지막 이야기</span><?= e($story[3]) ?></div></div></article><?php endforeach; ?></div>
 <section class="od-thread" id="od-thread" aria-label="이어가는 이야기">
     <div class="od-thread-head"><h2>이야기 이어가기</h2><small>이야기 <?= count($entries) ?>개 · 예시</small></div>
     <div class="od-messages">
