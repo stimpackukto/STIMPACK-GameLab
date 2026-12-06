@@ -50,7 +50,7 @@ $entries = [
 .od-heading h2{font-size:22px;margin:0}
 .od-preview{font-size:12px;color:var(--gold);border:1px solid #7a623e;border-radius:6px;padding:5px 8px}
 .od-list{display:grid;gap:12px}
-.od-card{display:flex;gap:24px;align-items:center;min-width:0;padding:20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(110deg,#10283b,#0a1c2a)}
+.od-card{display:flex;gap:24px;align-items:flex-start;min-width:0;padding:20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(110deg,#10283b,#0a1c2a)}
 .od-art{width:36%;min-height:220px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:54px;color:#ffe4ae;text-shadow:0 0 24px #ffd28f90}
 .od-art.castle{background:radial-gradient(ellipse at 70% 20%,#d9a473,#354c7d 55%,#14223c)}
 .od-copy{flex:1;min-width:0}
