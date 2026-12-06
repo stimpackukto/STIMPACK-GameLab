@@ -330,6 +330,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        // Reject recruitment before writing attachments or inserting the post.
+        if (!$isAdmin) {
+            $text = html_entity_decode($formTitle . "\n" . $formContent . "\n" . $formLinkUrl, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $text = rawurldecode($text);
+            $normalized = preg_replace('~[\\p{Z}\\p{P}\\p{Cf}\\s]+~u', '', mb_strtolower($text, 'UTF-8')) ?? $text;
+            $testingUrl = preg_match('~(?:^|[^a-z0-9.-])(?:www\\.)?play\\.google\\.com/apps/testing(?:/|[?\\s]|$)~i', $text);
+            $groupUrl = preg_match('~(?:^|[^a-z0-9.-])groups\\.google\\.com/(?:g/|forum/)~i', $text);
+            $testTopic = preg_match('~비공개테스트|비공개테스터|클로즈드테스트|테스터|closedtesting|closedtest~u', $normalized);
+            $recruit = preg_match('~모집|구합니다|구해요|참여부탁|참여해주세요|참여해주실|설치부탁|설치해주세요|설치해주실|이메일남겨|이메일등록|메일남겨|메일등록|테스트해주실|테스트부탁|참여하실|참여요청~u', $normalized);
+            $exchange = preg_match('~맞테스트|맞품앗이|테스트품앗이|테스터품앗이|상호테스트|상호설치~u', $normalized);
+            if ($testingUrl || $exchange || ($testTopic && $recruit) || ($groupUrl && $recruit)) {
+                throw new RuntimeException('비공개 테스터 모집 글은 커뮤니티에 등록할 수 없습니다. 개발테스트 전용 페이지를 이용해 주세요.');
+            }
+        }
+
         [$uploadedPublicPaths, $uploadedDiskPaths] = community_store_uploaded_images(
             $_FILES['images'] ?? []
         );
@@ -449,6 +464,7 @@ require dirname(__DIR__) . '/includes/header.php';
             <?php else: ?>
 
                 <div class="community-write-card">
+                    <p class="notice-box">비공개 테스터 모집은 <a href="/test/">개발테스트 전용 페이지</a>를 이용해 주세요.</p>
 
                     <?php if ($error !== ''): ?>
                         <div class="community-form-error">
