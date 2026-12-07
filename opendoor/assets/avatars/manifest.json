@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "adventurer-001",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-001",
+    "file": "adventurer/avatar-001.svg"
+  },
+  {
+    "id": "adventurer-002",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-002",
+    "file": "adventurer/avatar-002.svg"
+  },
+  {
+    "id": "adventurer-003",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-003",
+    "file": "adventurer/avatar-003.svg"
+  },
+  {
+    "id": "adventurer-004",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-004",
+    "file": "adventurer/avatar-004.svg"
+  },
+  {
+    "id": "adventurer-005",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-005",
+    "file": "adventurer/avatar-005.svg"
+  },
+  {
+    "id": "adventurer-006",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-006",
+    "file": "adventurer/avatar-006.svg"
+  },
+  {
+    "id": "adventurer-007",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-007",
+    "file": "adventurer/avatar-007.svg"
+  },
+  {
+    "id": "adventurer-008",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-008",
+    "file": "adventurer/avatar-008.svg"
+  },
+  {
+    "id": "adventurer-009",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-009",
+    "file": "adventurer/avatar-009.svg"
+  },
+  {
+    "id": "adventurer-010",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-010",
+    "file": "adventurer/avatar-010.svg"
+  },
+  {
+    "id": "adventurer-011",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-011",
+    "file": "adventurer/avatar-011.svg"
+  },
+  {
+    "id": "adventurer-012",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-012",
+    "file": "adventurer/avatar-012.svg"
+  },
+  {
+    "id": "adventurer-013",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-013",
+    "file": "adventurer/avatar-013.svg"
+  },
+  {
+    "id": "adventurer-014",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-014",
+    "file": "adventurer/avatar-014.svg"
+  },
+  {
+    "id": "adventurer-015",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-015",
+    "file": "adventurer/avatar-015.svg"
+  },
+  {
+    "id": "adventurer-016",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-016",
+    "file": "adventurer/avatar-016.svg"
+  },
+  {
+    "id": "adventurer-017",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-017",
+    "file": "adventurer/avatar-017.svg"
+  },
+  {
+    "id": "adventurer-018",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-018",
+    "file": "adventurer/avatar-018.svg"
+  },
+  {
+    "id": "adventurer-019",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-019",
+    "file": "adventurer/avatar-019.svg"
+  },
+  {
+    "id": "adventurer-020",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-020",
+    "file": "adventurer/avatar-020.svg"
+  },
+  {
+    "id": "adventurer-021",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-021",
+    "file": "adventurer/avatar-021.svg"
+  },
+  {
+    "id": "adventurer-022",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-022",
+    "file": "adventurer/avatar-022.svg"
+  },
+  {
+    "id": "adventurer-023",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-023",
+    "file": "adventurer/avatar-023.svg"
+  },
+  {
+    "id": "adventurer-024",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-024",
+    "file": "adventurer/avatar-024.svg"
+  },
+  {
+    "id": "adventurer-025",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-025",
+    "file": "adventurer/avatar-025.svg"
+  },
+  {
+    "id": "adventurer-026",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-026",
+    "file": "adventurer/avatar-026.svg"
+  },
+  {
+    "id": "adventurer-027",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-027",
+    "file": "adventurer/avatar-027.svg"
+  },
+  {
+    "id": "adventurer-028",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-028",
+    "file": "adventurer/avatar-028.svg"
+  },
+  {
+    "id": "adventurer-029",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-029",
+    "file": "adventurer/avatar-029.svg"
+  },
+  {
+    "id": "adventurer-030",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-030",
+    "file": "adventurer/avatar-030.svg"
+  },
+  {
+    "id": "adventurer-031",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-031",
+    "file": "adventurer/avatar-031.svg"
+  },
+  {
+    "id": "adventurer-032",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-032",
+    "file": "adventurer/avatar-032.svg"
+  },
+  {
+    "id": "adventurer-033",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-033",
+    "file": "adventurer/avatar-033.svg"
+  },
+  {
+    "id": "adventurer-034",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-034",
+    "file": "adventurer/avatar-034.svg"
+  },
+  {
+    "id": "adventurer-035",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-035",
+    "file": "adventurer/avatar-035.svg"
+  },
+  {
+    "id": "adventurer-036",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-036",
+    "file": "adventurer/avatar-036.svg"
+  },
+  {
+    "id": "adventurer-037",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-037",
+    "file": "adventurer/avatar-037.svg"
+  },
+  {
+    "id": "adventurer-038",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-038",
+    "file": "adventurer/avatar-038.svg"
+  },
+  {
+    "id": "adventurer-039",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-039",
+    "file": "adventurer/avatar-039.svg"
+  },
+  {
+    "id": "adventurer-040",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-040",
+    "file": "adventurer/avatar-040.svg"
+  },
+  {
+    "id": "adventurer-041",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-041",
+    "file": "adventurer/avatar-041.svg"
+  },
+  {
+    "id": "adventurer-042",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-042",
+    "file": "adventurer/avatar-042.svg"
+  },
+  {
+    "id": "adventurer-043",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-043",
+    "file": "adventurer/avatar-043.svg"
+  },
+  {
+    "id": "adventurer-044",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-044",
+    "file": "adventurer/avatar-044.svg"
+  },
+  {
+    "id": "adventurer-045",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-045",
+    "file": "adventurer/avatar-045.svg"
+  },
+  {
+    "id": "adventurer-046",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-046",
+    "file": "adventurer/avatar-046.svg"
+  },
+  {
+    "id": "adventurer-047",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-047",
+    "file": "adventurer/avatar-047.svg"
+  },
+  {
+    "id": "adventurer-048",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-048",
+    "file": "adventurer/avatar-048.svg"
+  },
+  {
+    "id": "adventurer-049",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-049",
+    "file": "adventurer/avatar-049.svg"
+  },
+  {
+    "id": "adventurer-050",
+    "style": "adventurer",
+    "seed": "opendoor-adventurer-050",
+    "file": "adventurer/avatar-050.svg"
+  },
+  {
+    "id": "lorelei-001",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-001",
+    "file": "lorelei/avatar-001.svg"
+  },
+  {
+    "id": "lorelei-002",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-002",
+    "file": "lorelei/avatar-002.svg"
+  },
+  {
+    "id": "lorelei-003",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-003",
+    "file": "lorelei/avatar-003.svg"
+  },
+  {
+    "id": "lorelei-004",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-004",
+    "file": "lorelei/avatar-004.svg"
+  },
+  {
+    "id": "lorelei-005",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-005",
+    "file": "lorelei/avatar-005.svg"
+  },
+  {
+    "id": "lorelei-006",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-006",
+    "file": "lorelei/avatar-006.svg"
+  },
+  {
+    "id": "lorelei-007",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-007",
+    "file": "lorelei/avatar-007.svg"
+  },
+  {
+    "id": "lorelei-008",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-008",
+    "file": "lorelei/avatar-008.svg"
+  },
+  {
+    "id": "lorelei-009",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-009",
+    "file": "lorelei/avatar-009.svg"
+  },
+  {
+    "id": "lorelei-010",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-010",
+    "file": "lorelei/avatar-010.svg"
+  },
+  {
+    "id": "lorelei-011",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-011",
+    "file": "lorelei/avatar-011.svg"
+  },
+  {
+    "id": "lorelei-012",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-012",
+    "file": "lorelei/avatar-012.svg"
+  },
+  {
+    "id": "lorelei-013",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-013",
+    "file": "lorelei/avatar-013.svg"
+  },
+  {
+    "id": "lorelei-014",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-014",
+    "file": "lorelei/avatar-014.svg"
+  },
+  {
+    "id": "lorelei-015",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-015",
+    "file": "lorelei/avatar-015.svg"
+  },
+  {
+    "id": "lorelei-016",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-016",
+    "file": "lorelei/avatar-016.svg"
+  },
+  {
+    "id": "lorelei-017",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-017",
+    "file": "lorelei/avatar-017.svg"
+  },
+  {
+    "id": "lorelei-018",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-018",
+    "file": "lorelei/avatar-018.svg"
+  },
+  {
+    "id": "lorelei-019",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-019",
+    "file": "lorelei/avatar-019.svg"
+  },
+  {
+    "id": "lorelei-020",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-020",
+    "file": "lorelei/avatar-020.svg"
+  },
+  {
+    "id": "lorelei-021",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-021",
+    "file": "lorelei/avatar-021.svg"
+  },
+  {
+    "id": "lorelei-022",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-022",
+    "file": "lorelei/avatar-022.svg"
+  },
+  {
+    "id": "lorelei-023",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-023",
+    "file": "lorelei/avatar-023.svg"
+  },
+  {
+    "id": "lorelei-024",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-024",
+    "file": "lorelei/avatar-024.svg"
+  },
+  {
+    "id": "lorelei-025",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-025",
+    "file": "lorelei/avatar-025.svg"
+  },
+  {
+    "id": "lorelei-026",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-026",
+    "file": "lorelei/avatar-026.svg"
+  },
+  {
+    "id": "lorelei-027",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-027",
+    "file": "lorelei/avatar-027.svg"
+  },
+  {
+    "id": "lorelei-028",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-028",
+    "file": "lorelei/avatar-028.svg"
+  },
+  {
+    "id": "lorelei-029",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-029",
+    "file": "lorelei/avatar-029.svg"
+  },
+  {
+    "id": "lorelei-030",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-030",
+    "file": "lorelei/avatar-030.svg"
+  },
+  {
+    "id": "lorelei-031",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-031",
+    "file": "lorelei/avatar-031.svg"
+  },
+  {
+    "id": "lorelei-032",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-032",
+    "file": "lorelei/avatar-032.svg"
+  },
+  {
+    "id": "lorelei-033",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-033",
+    "file": "lorelei/avatar-033.svg"
+  },
+  {
+    "id": "lorelei-034",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-034",
+    "file": "lorelei/avatar-034.svg"
+  },
+  {
+    "id": "lorelei-035",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-035",
+    "file": "lorelei/avatar-035.svg"
+  },
+  {
+    "id": "lorelei-036",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-036",
+    "file": "lorelei/avatar-036.svg"
+  },
+  {
+    "id": "lorelei-037",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-037",
+    "file": "lorelei/avatar-037.svg"
+  },
+  {
+    "id": "lorelei-038",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-038",
+    "file": "lorelei/avatar-038.svg"
+  },
+  {
+    "id": "lorelei-039",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-039",
+    "file": "lorelei/avatar-039.svg"
+  },
+  {
+    "id": "lorelei-040",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-040",
+    "file": "lorelei/avatar-040.svg"
+  },
+  {
+    "id": "lorelei-041",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-041",
+    "file": "lorelei/avatar-041.svg"
+  },
+  {
+    "id": "lorelei-042",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-042",
+    "file": "lorelei/avatar-042.svg"
+  },
+  {
+    "id": "lorelei-043",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-043",
+    "file": "lorelei/avatar-043.svg"
+  },
+  {
+    "id": "lorelei-044",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-044",
+    "file": "lorelei/avatar-044.svg"
+  },
+  {
+    "id": "lorelei-045",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-045",
+    "file": "lorelei/avatar-045.svg"
+  },
+  {
+    "id": "lorelei-046",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-046",
+    "file": "lorelei/avatar-046.svg"
+  },
+  {
+    "id": "lorelei-047",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-047",
+    "file": "lorelei/avatar-047.svg"
+  },
+  {
+    "id": "lorelei-048",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-048",
+    "file": "lorelei/avatar-048.svg"
+  },
+  {
+    "id": "lorelei-049",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-049",
+    "file": "lorelei/avatar-049.svg"
+  },
+  {
+    "id": "lorelei-050",
+    "style": "lorelei",
+    "seed": "opendoor-lorelei-050",
+    "file": "lorelei/avatar-050.svg"
+  },
+  {
+    "id": "notionists-001",
+    "style": "notionists",
+    "seed": "opendoor-notionists-001",
+    "file": "notionists/avatar-001.svg"
+  },
+  {
+    "id": "notionists-002",
+    "style": "notionists",
+    "seed": "opendoor-notionists-002",
+    "file": "notionists/avatar-002.svg"
+  },
+  {
+    "id": "notionists-003",
+    "style": "notionists",
+    "seed": "opendoor-notionists-003",
+    "file": "notionists/avatar-003.svg"
+  },
+  {
+    "id": "notionists-004",
+    "style": "notionists",
+    "seed": "opendoor-notionists-004",
+    "file": "notionists/avatar-004.svg"
+  },
+  {
+    "id": "notionists-005",
+    "style": "notionists",
+    "seed": "opendoor-notionists-005",
+    "file": "notionists/avatar-005.svg"
+  },
+  {
+    "id": "notionists-006",
+    "style": "notionists",
+    "seed": "opendoor-notionists-006",
+    "file": "notionists/avatar-006.svg"
+  },
+  {
+    "id": "notionists-007",
+    "style": "notionists",
+    "seed": "opendoor-notionists-007",
+    "file": "notionists/avatar-007.svg"
+  },
+  {
+    "id": "notionists-008",
+    "style": "notionists",
+    "seed": "opendoor-notionists-008",
+    "file": "notionists/avatar-008.svg"
+  },
+  {
+    "id": "notionists-009",
+    "style": "notionists",
+    "seed": "opendoor-notionists-009",
+    "file": "notionists/avatar-009.svg"
+  },
+  {
+    "id": "notionists-010",
+    "style": "notionists",
+    "seed": "opendoor-notionists-010",
+    "file": "notionists/avatar-010.svg"
+  },
+  {
+    "id": "notionists-011",
+    "style": "notionists",
+    "seed": "opendoor-notionists-011",
+    "file": "notionists/avatar-011.svg"
+  },
+  {
+    "id": "notionists-012",
+    "style": "notionists",
+    "seed": "opendoor-notionists-012",
+    "file": "notionists/avatar-012.svg"
+  },
+  {
+    "id": "notionists-013",
+    "style": "notionists",
+    "seed": "opendoor-notionists-013",
+    "file": "notionists/avatar-013.svg"
+  },
+  {
+    "id": "notionists-014",
+    "style": "notionists",
+    "seed": "opendoor-notionists-014",
+    "file": "notionists/avatar-014.svg"
+  },
+  {
+    "id": "notionists-015",
+    "style": "notionists",
+    "seed": "opendoor-notionists-015",
+    "file": "notionists/avatar-015.svg"
+  },
+  {
+    "id": "notionists-016",
+    "style": "notionists",
+    "seed": "opendoor-notionists-016",
+    "file": "notionists/avatar-016.svg"
+  },
+  {
+    "id": "notionists-017",
+    "style": "notionists",
+    "seed": "opendoor-notionists-017",
+    "file": "notionists/avatar-017.svg"
+  },
+  {
+    "id": "notionists-018",
+    "style": "notionists",
+    "seed": "opendoor-notionists-018",
+    "file": "notionists/avatar-018.svg"
+  },
+  {
+    "id": "notionists-019",
+    "style": "notionists",
+    "seed": "opendoor-notionists-019",
+    "file": "notionists/avatar-019.svg"
+  },
+  {
+    "id": "notionists-020",
+    "style": "notionists",
+    "seed": "opendoor-notionists-020",
+    "file": "notionists/avatar-020.svg"
+  },
+  {
+    "id": "notionists-021",
+    "style": "notionists",
+    "seed": "opendoor-notionists-021",
+    "file": "notionists/avatar-021.svg"
+  },
+  {
+    "id": "notionists-022",
+    "style": "notionists",
+    "seed": "opendoor-notionists-022",
+    "file": "notionists/avatar-022.svg"
+  },
+  {
+    "id": "notionists-023",
+    "style": "notionists",
+    "seed": "opendoor-notionists-023",
+    "file": "notionists/avatar-023.svg"
+  },
+  {
+    "id": "notionists-024",
+    "style": "notionists",
+    "seed": "opendoor-notionists-024",
+    "file": "notionists/avatar-024.svg"
+  },
+  {
+    "id": "notionists-025",
+    "style": "notionists",
+    "seed": "opendoor-notionists-025",
+    "file": "notionists/avatar-025.svg"
+  },
+  {
+    "id": "notionists-026",
+    "style": "notionists",
+    "seed": "opendoor-notionists-026",
+    "file": "notionists/avatar-026.svg"
+  },
+  {
+    "id": "notionists-027",
+    "style": "notionists",
+    "seed": "opendoor-notionists-027",
+    "file": "notionists/avatar-027.svg"
+  },
+  {
+    "id": "notionists-028",
+    "style": "notionists",
+    "seed": "opendoor-notionists-028",
+    "file": "notionists/avatar-028.svg"
+  },
+  {
+    "id": "notionists-029",
+    "style": "notionists",
+    "seed": "opendoor-notionists-029",
+    "file": "notionists/avatar-029.svg"
+  },
+  {
+    "id": "notionists-030",
+    "style": "notionists",
+    "seed": "opendoor-notionists-030",
+    "file": "notionists/avatar-030.svg"
+  },
+  {
+    "id": "notionists-031",
+    "style": "notionists",
+    "seed": "opendoor-notionists-031",
+    "file": "notionists/avatar-031.svg"
+  },
+  {
+    "id": "notionists-032",
+    "style": "notionists",
+    "seed": "opendoor-notionists-032",
+    "file": "notionists/avatar-032.svg"
+  },
+  {
+    "id": "notionists-033",
+    "style": "notionists",
+    "seed": "opendoor-notionists-033",
+    "file": "notionists/avatar-033.svg"
+  },
+  {
+    "id": "notionists-034",
+    "style": "notionists",
+    "seed": "opendoor-notionists-034",
+    "file": "notionists/avatar-034.svg"
+  },
+  {
+    "id": "notionists-035",
+    "style": "notionists",
+    "seed": "opendoor-notionists-035",
+    "file": "notionists/avatar-035.svg"
+  },
+  {
+    "id": "notionists-036",
+    "style": "notionists",
+    "seed": "opendoor-notionists-036",
+    "file": "notionists/avatar-036.svg"
+  },
+  {
+    "id": "notionists-037",
+    "style": "notionists",
+    "seed": "opendoor-notionists-037",
+    "file": "notionists/avatar-037.svg"
+  },
+  {
+    "id": "notionists-038",
+    "style": "notionists",
+    "seed": "opendoor-notionists-038",
+    "file": "notionists/avatar-038.svg"
+  },
+  {
+    "id": "notionists-039",
+    "style": "notionists",
+    "seed": "opendoor-notionists-039",
+    "file": "notionists/avatar-039.svg"
+  },
+  {
+    "id": "notionists-040",
+    "style": "notionists",
+    "seed": "opendoor-notionists-040",
+    "file": "notionists/avatar-040.svg"
+  },
+  {
+    "id": "notionists-041",
+    "style": "notionists",
+    "seed": "opendoor-notionists-041",
+    "file": "notionists/avatar-041.svg"
+  },
+  {
+    "id": "notionists-042",
+    "style": "notionists",
+    "seed": "opendoor-notionists-042",
+    "file": "notionists/avatar-042.svg"
+  },
+  {
+    "id": "notionists-043",
+    "style": "notionists",
+    "seed": "opendoor-notionists-043",
+    "file": "notionists/avatar-043.svg"
+  },
+  {
+    "id": "notionists-044",
+    "style": "notionists",
+    "seed": "opendoor-notionists-044",
+    "file": "notionists/avatar-044.svg"
+  },
+  {
+    "id": "notionists-045",
+    "style": "notionists",
+    "seed": "opendoor-notionists-045",
+    "file": "notionists/avatar-045.svg"
+  },
+  {
+    "id": "notionists-046",
+    "style": "notionists",
+    "seed": "opendoor-notionists-046",
+    "file": "notionists/avatar-046.svg"
+  },
+  {
+    "id": "notionists-047",
+    "style": "notionists",
+    "seed": "opendoor-notionists-047",
+    "file": "notionists/avatar-047.svg"
+  },
+  {
+    "id": "notionists-048",
+    "style": "notionists",
+    "seed": "opendoor-notionists-048",
+    "file": "notionists/avatar-048.svg"
+  },
+  {
+    "id": "notionists-049",
+    "style": "notionists",
+    "seed": "opendoor-notionists-049",
+    "file": "notionists/avatar-049.svg"
+  },
+  {
+    "id": "notionists-050",
+    "style": "notionists",
+    "seed": "opendoor-notionists-050",
+    "file": "notionists/avatar-050.svg"
+  },
+  {
+    "id": "bottts-001",
+    "style": "bottts",
+    "seed": "opendoor-bottts-001",
+    "file": "bottts/avatar-001.svg"
+  },
+  {
+    "id": "bottts-002",
+    "style": "bottts",
+    "seed": "opendoor-bottts-002",
+    "file": "bottts/avatar-002.svg"
+  },
+  {
+    "id": "bottts-003",
+    "style": "bottts",
+    "seed": "opendoor-bottts-003",
+    "file": "bottts/avatar-003.svg"
+  },
+  {
+    "id": "bottts-004",
+    "style": "bottts",
+    "seed": "opendoor-bottts-004",
+    "file": "bottts/avatar-004.svg"
+  },
+  {
+    "id": "bottts-005",
+    "style": "bottts",
+    "seed": "opendoor-bottts-005",
+    "file": "bottts/avatar-005.svg"
+  },
+  {
+    "id": "bottts-006",
+    "style": "bottts",
+    "seed": "opendoor-bottts-006",
+    "file": "bottts/avatar-006.svg"
+  },
+  {
+    "id": "bottts-007",
+    "style": "bottts",
+    "seed": "opendoor-bottts-007",
+    "file": "bottts/avatar-007.svg"
+  },
+  {
+    "id": "bottts-008",
+    "style": "bottts",
+    "seed": "opendoor-bottts-008",
+    "file": "bottts/avatar-008.svg"
+  },
+  {
+    "id": "bottts-009",
+    "style": "bottts",
+    "seed": "opendoor-bottts-009",
+    "file": "bottts/avatar-009.svg"
+  },
+  {
+    "id": "bottts-010",
+    "style": "bottts",
+    "seed": "opendoor-bottts-010",
+    "file": "bottts/avatar-010.svg"
+  },
+  {
+    "id": "bottts-011",
+    "style": "bottts",
+    "seed": "opendoor-bottts-011",
+    "file": "bottts/avatar-011.svg"
+  },
+  {
+    "id": "bottts-012",
+    "style": "bottts",
+    "seed": "opendoor-bottts-012",
+    "file": "bottts/avatar-012.svg"
+  },
+  {
+    "id": "bottts-013",
+    "style": "bottts",
+    "seed": "opendoor-bottts-013",
+    "file": "bottts/avatar-013.svg"
+  },
+  {
+    "id": "bottts-014",
+    "style": "bottts",
+    "seed": "opendoor-bottts-014",
+    "file": "bottts/avatar-014.svg"
+  },
+  {
+    "id": "bottts-015",
+    "style": "bottts",
+    "seed": "opendoor-bottts-015",
+    "file": "bottts/avatar-015.svg"
+  },
+  {
+    "id": "bottts-016",
+    "style": "bottts",
+    "seed": "opendoor-bottts-016",
+    "file": "bottts/avatar-016.svg"
+  },
+  {
+    "id": "bottts-017",
+    "style": "bottts",
+    "seed": "opendoor-bottts-017",
+    "file": "bottts/avatar-017.svg"
+  },
+  {
+    "id": "bottts-018",
+    "style": "bottts",
+    "seed": "opendoor-bottts-018",
+    "file": "bottts/avatar-018.svg"
+  },
+  {
+    "id": "bottts-019",
+    "style": "bottts",
+    "seed": "opendoor-bottts-019",
+    "file": "bottts/avatar-019.svg"
+  },
+  {
+    "id": "bottts-020",
+    "style": "bottts",
+    "seed": "opendoor-bottts-020",
+    "file": "bottts/avatar-020.svg"
+  },
+  {
+    "id": "bottts-021",
+    "style": "bottts",
+    "seed": "opendoor-bottts-021",
+    "file": "bottts/avatar-021.svg"
+  },
+  {
+    "id": "bottts-022",
+    "style": "bottts",
+    "seed": "opendoor-bottts-022",
+    "file": "bottts/avatar-022.svg"
+  },
+  {
+    "id": "bottts-023",
+    "style": "bottts",
+    "seed": "opendoor-bottts-023",
+    "file": "bottts/avatar-023.svg"
+  },
+  {
+    "id": "bottts-024",
+    "style": "bottts",
+    "seed": "opendoor-bottts-024",
+    "file": "bottts/avatar-024.svg"
+  },
+  {
+    "id": "bottts-025",
+    "style": "bottts",
+    "seed": "opendoor-bottts-025",
+    "file": "bottts/avatar-025.svg"
+  },
+  {
+    "id": "bottts-026",
+    "style": "bottts",
+    "seed": "opendoor-bottts-026",
+    "file": "bottts/avatar-026.svg"
+  },
+  {
+    "id": "bottts-027",
+    "style": "bottts",
+    "seed": "opendoor-bottts-027",
+    "file": "bottts/avatar-027.svg"
+  },
+  {
+    "id": "bottts-028",
+    "style": "bottts",
+    "seed": "opendoor-bottts-028",
+    "file": "bottts/avatar-028.svg"
+  },
+  {
+    "id": "bottts-029",
+    "style": "bottts",
+    "seed": "opendoor-bottts-029",
+    "file": "bottts/avatar-029.svg"
+  },
+  {
+    "id": "bottts-030",
+    "style": "bottts",
+    "seed": "opendoor-bottts-030",
+    "file": "bottts/avatar-030.svg"
+  },
+  {
+    "id": "bottts-031",
+    "style": "bottts",
+    "seed": "opendoor-bottts-031",
+    "file": "bottts/avatar-031.svg"
+  },
+  {
+    "id": "bottts-032",
+    "style": "bottts",
+    "seed": "opendoor-bottts-032",
+    "file": "bottts/avatar-032.svg"
+  },
+  {
+    "id": "bottts-033",
+    "style": "bottts",
+    "seed": "opendoor-bottts-033",
+    "file": "bottts/avatar-033.svg"
+  },
+  {
+    "id": "bottts-034",
+    "style": "bottts",
+    "seed": "opendoor-bottts-034",
+    "file": "bottts/avatar-034.svg"
+  },
+  {
+    "id": "bottts-035",
+    "style": "bottts",
+    "seed": "opendoor-bottts-035",
+    "file": "bottts/avatar-035.svg"
+  },
+  {
+    "id": "bottts-036",
+    "style": "bottts",
+    "seed": "opendoor-bottts-036",
+    "file": "bottts/avatar-036.svg"
+  },
+  {
+    "id": "bottts-037",
+    "style": "bottts",
+    "seed": "opendoor-bottts-037",
+    "file": "bottts/avatar-037.svg"
+  },
+  {
+    "id": "bottts-038",
+    "style": "bottts",
+    "seed": "opendoor-bottts-038",
+    "file": "bottts/avatar-038.svg"
+  },
+  {
+    "id": "bottts-039",
+    "style": "bottts",
+    "seed": "opendoor-bottts-039",
+    "file": "bottts/avatar-039.svg"
+  },
+  {
+    "id": "bottts-040",
+    "style": "bottts",
+    "seed": "opendoor-bottts-040",
+    "file": "bottts/avatar-040.svg"
+  },
+  {
+    "id": "bottts-041",
+    "style": "bottts",
+    "seed": "opendoor-bottts-041",
+    "file": "bottts/avatar-041.svg"
+  },
+  {
+    "id": "bottts-042",
+    "style": "bottts",
+    "seed": "opendoor-bottts-042",
+    "file": "bottts/avatar-042.svg"
+  },
+  {
+    "id": "bottts-043",
+    "style": "bottts",
+    "seed": "opendoor-bottts-043",
+    "file": "bottts/avatar-043.svg"
+  },
+  {
+    "id": "bottts-044",
+    "style": "bottts",
+    "seed": "opendoor-bottts-044",
+    "file": "bottts/avatar-044.svg"
+  },
+  {
+    "id": "bottts-045",
+    "style": "bottts",
+    "seed": "opendoor-bottts-045",
+    "file": "bottts/avatar-045.svg"
+  },
+  {
+    "id": "bottts-046",
+    "style": "bottts",
+    "seed": "opendoor-bottts-046",
+    "file": "bottts/avatar-046.svg"
+  },
+  {
+    "id": "bottts-047",
+    "style": "bottts",
+    "seed": "opendoor-bottts-047",
+    "file": "bottts/avatar-047.svg"
+  },
+  {
+    "id": "bottts-048",
+    "style": "bottts",
+    "seed": "opendoor-bottts-048",
+    "file": "bottts/avatar-048.svg"
+  },
+  {
+    "id": "bottts-049",
+    "style": "bottts",
+    "seed": "opendoor-bottts-049",
+    "file": "bottts/avatar-049.svg"
+  },
+  {
+    "id": "bottts-050",
+    "style": "bottts",
+    "seed": "opendoor-bottts-050",
+    "file": "bottts/avatar-050.svg"
+  }
+]
