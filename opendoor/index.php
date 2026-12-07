@@ -125,6 +125,21 @@ unset($entry);
 .od-copy .od-join-hint{font-size:13px;color:#a8bccd;line-height:1.65;margin:0 0 14px}
 .od-avatar{overflow:hidden}
 .od-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+
+.od-serial{border-color:#80643d;background:linear-gradient(150deg,#20272e,#0c2130 52%);min-width:0}
+.od-serial-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--gold);margin-bottom:8px}
+.od-serial h3{font-size:20px;color:var(--gold);margin:0 0 8px}
+.od-serial .od-serial-desc{font-size:13px;margin:0 0 15px}
+.od-serial-cover{height:144px;border-radius:10px;background:radial-gradient(ellipse at 65% 22%,#ac8851,#354c70 45%,#101b2c 85%);border:1px solid #8b7349;display:grid;place-items:center;color:#ffe3ab;font-size:52px;text-shadow:0 0 25px #ffd28f90}
+.od-serial h4{font-size:18px;line-height:1.4;margin:14px 0 7px;color:#fff0d5}
+.od-serial-preview{font-size:11px;color:var(--muted)}
+.od-episodes{display:grid;gap:8px;margin-top:12px}
+.od-episode{display:flex;gap:12px;align-items:center;padding:12px 10px;background:#091a28;border:1px solid #304655;border-radius:8px}
+.od-episode-number{color:var(--gold);font-weight:800;font-size:14px;flex:none}
+.od-episode strong{font-size:14px;font-weight:600;display:block;overflow-wrap:anywhere}
+.od-episode small{font-size:11px;color:var(--muted);display:block;margin-top:3px}
+.od-serial .od-serial-note{font-size:12px;margin:14px 0 0;padding-top:12px;border-top:1px solid #304655}
+@media(max-width:900px){.od-serial{grid-column:1/-1}}
 </style>
 <div class="od">
 <section class="od-hero"><div class="container od-hero-inner">
@@ -163,6 +178,24 @@ unset($entry);
 </section>
 <div class="od-empty" id="od-empty" hidden>표시할 이야기가 없습니다.</div>
 </div><aside class="od-side">
+<section class="od-panel od-serial" aria-labelledby="od-serial-title">
+    <div class="od-serial-kicker">OPEN DOOR · SERIAL STORY</div>
+    <h3 id="od-serial-title">오픈도어 연재관</h3>
+    <p class="od-serial-desc">모두가 이어가는 이야기를 모아 한 편의 소설로 연재합니다.</p>
+    <div class="od-serial-cover" aria-hidden="true"><span>♜</span></div>
+    <h4><?= e($stories[0][1]) ?></h4>
+    <span class="od-serial-preview">연재 구성 예시</span>
+    <div class="od-episodes">
+        <?php foreach (['사라진 왕국','할아버지의 지도','숲속의 돌문'] as $episodeIndex => $episodeTitle): ?>
+        <div class="od-episode">
+            <span class="od-episode-number"><?= $episodeIndex + 1 ?>화</span>
+            <div><strong><?= e($episodeTitle) ?></strong><small>미공개 · 예시</small></div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+    <p class="od-serial-note">이어쓰기 내용을 취합하여 운영자가 정리한 작품을 순차적으로 공개합니다. 연재 중에도 원본 이야기는 계속 이어집니다.</p>
+</section>
+
 <div class="od-panel"><h3>새 이야기 시작</h3><p>한 번에 하나의 이야기만 진행합니다. 현재 이야기가 종결되면 새로운 이야기를 시작할 수 있습니다.</p><div class="od-slots" aria-label="이야기 한 자리 사용 중"><span>현재 이야기 진행 중</span></div><button class="od-start" type="button" disabled>새 이야기 시작 · 진행 중</button><p>등록 기능은 준비 중입니다.</p></div>
 <div class="od-panel"><h3>오픈도어 이용 안내</h3><ul><li>정식 공개 후 누구나 이야기 열람.</li><li>로그인 계정당 하루 한 번 이어쓰기.</li><li>각 이야기 말풍선에 댓글 참여.</li><li>시간 경과로 강제 종결하지 않습니다.</li></ul></div>
 <div class="od-panel"><h3>모두가 공동 작가입니다</h3><p>누군가 남긴 이야기에 당신의 한마디를 더하세요. 다음 이야기는 누구도 예측할 수 없습니다.</p><p>현재 관리자 화면 시안입니다. 등록, 이어쓰기, 댓글 및 종결 기능은 아직 연결되지 않았습니다.</p></div>
