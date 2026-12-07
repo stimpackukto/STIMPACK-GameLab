@@ -140,6 +140,17 @@ unset($entry);
 .od-episode small{font-size:11px;color:var(--muted);display:block;margin-top:3px}
 .od-serial .od-serial-note{font-size:12px;margin:14px 0 0;padding-top:12px;border-top:1px solid #304655}
 @media(max-width:900px){.od-serial{grid-column:1/-1}}
+
+/* Story-specific stationary backdrop; content remains in the normal page flow. */
+.od-thread{position:relative;isolation:isolate;background:#0a1c2a;overflow:clip}
+.od-thread::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(180deg,rgba(5,15,24,.78),rgba(5,15,24,.46) 48%,rgba(5,15,24,.83)),var(--od-thread-art);background-size:cover;background-position:center;background-attachment:fixed}
+.od-thread[data-story-theme="castle"]{--od-thread-art:url('/opendoor/assets/images/thread-lost-kingdom.svg')}
+.od-thread .od-bubble{background:rgba(19,43,61,.86);border-color:rgba(177,207,225,.3);backdrop-filter:blur(5px);color:#f4f8fc}
+.od-thread .od-message:nth-child(even) .od-bubble{background:rgba(26,53,57,.86);border-color:rgba(177,207,225,.3)}
+.od-thread .od-author,.od-thread h2{color:#fff;text-shadow:0 1px 4px #071019}
+.od-thread .od-meta,.od-thread-head small{color:#d7e2ea;text-shadow:0 1px 4px #071019}
+.od-thread .od-compose textarea,.od-thread .od-comments ul{background:rgba(8,23,34,.86)}
+@media(max-width:900px),(hover:none){.od-thread::before{position:sticky;display:block;top:0;height:min(100svh,850px);margin-bottom:calc(-1 * min(100svh,850px));background-attachment:scroll}.od-thread{overflow:visible}.od-thread::before{border-radius:12px}.od-thread-head,.od-messages,.od-compose{position:relative}}
 </style>
 <div class="od">
 <section class="od-hero"><div class="container od-hero-inner">
@@ -151,7 +162,7 @@ unset($entry);
 <div class="od-layout"><div>
 <div class="od-heading"><h2 id="od-list-title">현재 이어가는 이야기</h2><span class="od-preview">관리자 시안 · 예시 데이터</span></div>
 <div class="od-list"><?php foreach ($stories as $story): ?><article class="od-card" data-genre="<?= e($story[0]) ?>" data-title="<?= e($story[1]) ?>"><div class="od-art <?= e($story[5]) ?>" aria-hidden="true"><?= e($story[4]) ?></div><div class="od-copy"><span class="od-genre"><?= e($story[0]) ?> · 진행 중 예시</span><h3><?= e($story[1]) ?></h3><div class="od-intro-label">이야기의 시작</div><p class="od-intro"><?= e($story[2]) ?></p><p class="od-join-hint">당신이라면 이 이야기의 다음 장면을 어떻게 이어가겠습니까? 아래 이야기를 읽고 자유롭게 참여해 보세요.</p><div class="od-latest"><span>마지막 이야기</span><?= e($story[3]) ?></div></div></article><?php endforeach; ?></div>
-<section class="od-thread" id="od-thread" aria-label="이어가는 이야기">
+<section class="od-thread" id="od-thread" data-story-theme="<?= e($stories[0][5]) ?>" aria-label="이어가는 이야기">
     <div class="od-thread-head"><h2>이야기 이어가기</h2><small>이야기 <?= count($entries) ?>개 · 예시</small></div>
     <div class="od-messages">
         <?php foreach ($entries as $i => $entry): ?>
