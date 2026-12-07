@@ -151,6 +151,12 @@ unset($entry);
 .od-thread .od-meta,.od-thread-head small{color:#d7e2ea;text-shadow:0 1px 4px #071019}
 .od-thread .od-compose textarea,.od-thread .od-comments ul{background:rgba(8,23,34,.86)}
 @media(max-width:900px),(hover:none){.od-thread::before{position:sticky;display:block;top:0;height:min(100svh,850px);margin-bottom:calc(-1 * min(100svh,850px));background-attachment:scroll}.od-thread{overflow:visible}.od-thread::before{border-radius:12px}.od-thread-head,.od-messages,.od-compose{position:relative}}
+
+/* Main OpenDoor banner: local artwork with a readable text overlay. */
+.od-hero{background-color:#071420;background-image:linear-gradient(90deg,rgba(5,15,25,.96) 0%,rgba(5,15,25,.83) 32%,rgba(5,15,25,.27) 68%,rgba(5,15,25,.13) 100%),url('/opendoor/assets/images/opendoor-banner.webp');background-size:cover;background-position:center 49%;background-repeat:no-repeat}
+.od-hero .od-door{display:none}
+.od-hero-inner>div{max-width:650px}
+@media(max-width:600px){.od-hero{background-position:60% center;background-image:linear-gradient(90deg,rgba(5,15,25,.88),rgba(5,15,25,.42)),url('/opendoor/assets/images/opendoor-banner.webp')}}
 </style>
 <div class="od">
 <section class="od-hero"><div class="container od-hero-inner">
