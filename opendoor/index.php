@@ -143,8 +143,8 @@ unset($entry);
 
 /* Story-specific stationary backdrop; content remains in the normal page flow. */
 .od-thread{position:relative;isolation:isolate;background:#0a1c2a;overflow:clip}
-.od-thread::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(180deg,rgba(5,15,24,.78),rgba(5,15,24,.46) 48%,rgba(5,15,24,.83)),var(--od-thread-art);background-size:cover;background-position:center;background-attachment:fixed}
-.od-thread[data-story-theme="castle"]{--od-thread-art:url('/opendoor/assets/images/thread-lost-kingdom.svg')}
+.od-thread::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(180deg,rgba(5,15,24,.66),rgba(5,15,24,.38) 48%,rgba(5,15,24,.73)),var(--od-thread-art),var(--od-thread-fallback);background-size:cover;background-position:center;background-attachment:fixed}
+.od-thread[data-story-theme="castle"]{--od-thread-art:url('/opendoor/assets/images/thread-lost-kingdom.webp');--od-thread-fallback:url('/opendoor/assets/images/thread-lost-kingdom.svg')}
 .od-thread .od-bubble{background:rgba(19,43,61,.86);border-color:rgba(177,207,225,.3);backdrop-filter:blur(5px);color:#f4f8fc}
 .od-thread .od-message:nth-child(even) .od-bubble{background:rgba(26,53,57,.86);border-color:rgba(177,207,225,.3)}
 .od-thread .od-author,.od-thread h2{color:#fff;text-shadow:0 1px 4px #071019}
