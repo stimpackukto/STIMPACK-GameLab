@@ -27,6 +27,31 @@ $entries = [
  ['그림자여행자','그','#405e64','나는 조심스럽게 손을 뻗었다. 문이 저절로 열리기 시작했다.','오전 9:25', []],
  ['달빛여행자','달','#786044','문 너머에서 누군가 내 이름을 불렀다.','오전 9:32', [['별바라기','여기서 반전이 나오나요?']]],
 ];
+
+// Local SVG assets only. Store the returned relative path on each future
+// persisted story entry, never on the account and never regenerate on read.
+function od_avatar_pool(): array {
+    $pool = [];
+    foreach (['adventurer', 'lorelei', 'notionists', 'bottts'] as $style) {
+        foreach (glob(__DIR__ . '/assets/avatars/' . $style . '/*.svg') ?: [] as $file) {
+            if (is_file($file) && preg_match('/^[a-zA-Z0-9_-]+\.svg$/D', basename($file))) {
+                $pool[] = $style . '/' . basename($file);
+            }
+        }
+    }
+    sort($pool, SORT_STRING);
+    return $pool;
+}
+function od_pick_entry_avatar(array $pool): ?string {
+    return $pool ? $pool[random_int(0, count($pool) - 1)] : null;
+}
+$avatarPool = od_avatar_pool();
+// Preview entries are not persisted posts; use stable per-entry selection
+// so refreshing the preview does not reroll their portraits.
+foreach ($entries as $i => &$entry) {
+    $entry[6] = $avatarPool ? $avatarPool[hexdec(substr(hash('sha256', 'opendoor-preview-entry-' . $i), 0, 7)) % count($avatarPool)] : null;
+}
+unset($entry);
 ?>
 <style>
 .od{--gold:#f5ca7e;--line:#28475d;--muted:#a8bccd;color:#eef5fa;padding-bottom:48px}
@@ -98,6 +123,8 @@ $entries = [
 .od-intro-label{color:var(--gold);font-size:13px;font-weight:700;margin:0 0 8px}
 .od-copy .od-intro{line-height:1.85;overflow-wrap:anywhere}
 .od-copy .od-join-hint{font-size:13px;color:#a8bccd;line-height:1.65;margin:0 0 14px}
+.od-avatar{overflow:hidden}
+.od-avatar img{display:block;width:100%;height:100%;object-fit:cover}
 </style>
 <div class="od">
 <section class="od-hero"><div class="container od-hero-inner">
@@ -114,7 +141,7 @@ $entries = [
     <div class="od-messages">
         <?php foreach ($entries as $i => $entry): ?>
         <article class="od-message">
-            <div class="od-avatar" style="background:<?= e($entry[2]) ?>" aria-hidden="true"><?= e($entry[1]) ?></div>
+            <div class="od-avatar" style="background:<?= e($entry[2]) ?>" aria-hidden="true"><?php if ($entry[6] !== null): ?><img src="/opendoor/assets/avatars/<?= e($entry[6]) ?>" alt="" width="44" height="44" loading="lazy" decoding="async"><?php else: ?><?= e($entry[1]) ?><?php endif; ?></div>
             <div class="od-message-content">
                 <div class="od-author"><?= e($entry[0]) ?> <span class="od-sequence">#<?= str_pad((string)($i+1),3,'0',STR_PAD_LEFT) ?></span></div>
                 <div class="od-bubble"><?= e($entry[3]) ?></div>
