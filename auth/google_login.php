@@ -15,12 +15,13 @@ $config = require '/etc/stimpack/google_oauth.php';
 
 $state = bin2hex(random_bytes(32));
 $_SESSION['google_oauth_state'] = $state;
+unset($_SESSION['acars_drive_request']);
 
 // Optional *local only* return path for the HousingStudy community.
 // Never accept arbitrary domains or paths supplied by a login URL.
 $afterLogin = (string) ($_GET['return'] ?? '');
 $_SESSION['google_login_return'] =
-    in_array($afterLogin, ['/housingstudy/', '/games/Baduk/', '/test/', '/games/poker/'], true) ? $afterLogin : '/';
+    in_array($afterLogin, ['/housingstudy/', '/games/Baduk/', '/test/', '/games/poker/', '/games/acars/'], true) ? $afterLogin : '/';
 
 
 $params = [
