@@ -21,7 +21,7 @@ unset($_SESSION['acars_drive_request']);
 // Never accept arbitrary domains or paths supplied by a login URL.
 $afterLogin = (string) ($_GET['return'] ?? '');
 $_SESSION['google_login_return'] =
-    in_array($afterLogin, ['/housingstudy/', '/games/Baduk/', '/test/', '/games/poker/', '/games/acars/'], true) ? $afterLogin : '/';
+    in_array($afterLogin, ['/housingstudy/', '/games/Baduk/', '/test/', '/wow/', '/games/poker/', '/games/acars/'], true) ? $afterLogin : '/';
 
 
 $params = [
