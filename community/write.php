@@ -455,7 +455,7 @@ require dirname(__DIR__) . '/includes/header.php';
                     </a>
                     <a
                         class="button secondary"
-                        href="<?= $formCategory === 'ACARS' ? '/community/?category=ACARS' : '/community/' ?>"
+                        href="<?= $formCategory === 'ACARS' ? '/games/acars/#acars-community' : '/community/' ?>"
                     >
                         목록으로
                     </a>
@@ -584,7 +584,7 @@ require dirname(__DIR__) . '/includes/header.php';
 
                             <a
                                 class="button secondary"
-                                href="<?= $formCategory === 'ACARS' ? '/community/?category=ACARS' : '/community/' ?>"
+                                href="<?= $formCategory === 'ACARS' ? '/games/acars/#acars-community' : '/community/' ?>"
                             >
                                 취소
                             </a>
