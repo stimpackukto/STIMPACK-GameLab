@@ -48,6 +48,7 @@ $acarsLoggedIn = !empty($_SESSION['google_user']['sub']);
         <p>게임을 시작하면 Google Drive의 기존 개인키를 자동으로 불러옵니다. 신규 사용자는 개인키가 자동으로 생성됩니다.</p>
         <div class="acars-actions">
           <a class="button primary" href="/games/acars/play/?cloud=start">✈ 게임 시작</a>
+          <a class="button secondary" href="/community/?category=ACARS">ACARS 커뮤니티</a>
         </div>
         <p class="acars-note">최초 이용 또는 권한 만료 시 Google Drive 접근 승인이 필요합니다.</p>
       <?php else: ?>
@@ -56,6 +57,7 @@ $acarsLoggedIn = !empty($_SESSION['google_user']['sub']);
         <p>기존 게임렙 Google 계정으로 시작하세요.</p>
         <div class="acars-actions">
           <a class="button primary" href="/auth/google_login.php?return=%2Fgames%2Facars%2F">Google 로그인으로 시작</a>
+          <a class="button secondary" href="/community/?category=ACARS">ACARS 커뮤니티</a>
         </div>
       <?php endif; ?>
       <p class="acars-note">개인키는 본인의 Google Drive 앱 전용 공간에 백업되며 STIMPACK 서버에 저장되지 않습니다. 신규 백업은 별도 복구 암호 없이 이용할 수 있으므로 Google 계정의 2단계 인증을 권장합니다.</p>
