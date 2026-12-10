@@ -24,10 +24,11 @@ foreach (catalog_load('game') as $item) {
 }
 $settings = json_encode(['url'=>$target,'title'=>$title], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE);
 
-if (strcasecmp($slug, 'poker') === 0) {
+$isAcarsPlay = strcasecmp($slug, 'acars') === 0 && preg_match('~^/games/acars/play(?:/|$)~i', $path) === 1;
+if (strcasecmp($slug, 'poker') === 0 || $isAcarsPlay) {
     // The same URL serves a wrapper for document navigation and raw HTML for an iframe.
     header('Vary: Sec-Fetch-Dest', false);
-    $pageTitle = 'STIMPACK 포커 아카데미';
+    $pageTitle = $isAcarsPlay ? 'STIMPACK ACARS 항공사 경영' : 'STIMPACK 포커 아카데미';
     // Manual display units use the common AdSense loader. Exclude this URL
     // from Auto ads in the AdSense console to prevent floating overlays.
     require __DIR__ . '/includes/header.php';
@@ -60,11 +61,11 @@ if (strcasecmp($slug, 'poker') === 0) {
     @media(max-width:1180px),(pointer:coarse){#poker-shell{grid-template-columns:minmax(0,1fr)}.poker-rail{display:none}#poker-stage{height:calc(100dvh - 120px);min-height:320px}}
     </style>
     <section class="poker-page">
-    <div class="poker-toolbar"><h1>STIMPACK 포커 아카데미</h1><div class="poker-actions"><a class="button secondary" href="/games/">게임 목록</a><button class="button secondary" id="poker-fullscreen" type="button" aria-pressed="false">전체화면</button></div></div>
-    <p class="poker-note">무료 포커 교육 게임 · 가상 칩만 사용 · 로그인 시 개인 플레이 기록 저장</p>
+    <div class="poker-toolbar"><h1><?= e($pageTitle) ?></h1><div class="poker-actions"><?php if ($isAcarsPlay): ?><a class="button secondary" href="/games/acars/">게임 소개 · 가이드 · 커뮤니티</a><?php endif; ?><a class="button secondary" href="/games/">게임 목록</a><button class="button secondary" id="poker-fullscreen" type="button" aria-pressed="false">전체화면</button></div></div>
+    <p class="poker-note"><?= $isAcarsPlay ? '실시간 항공사 경영 · 글로벌 온라인 시뮬레이션' : '무료 포커 교육 게임 · 가상 칩만 사용 · 로그인 시 개인 플레이 기록 저장' ?></p>
     <div id="poker-shell">
       <aside class="poker-rail" aria-label="왼쪽 광고"><?php stimpack_web_ad('left'); ?></aside>
-      <section id="poker-stage" aria-label="포커 게임">
+      <section id="poker-stage" aria-label="<?= $isAcarsPlay ? 'ACARS 게임' : '포커 게임' ?>">
         <button class="button secondary" id="poker-fullscreen-exit" type="button">전체화면 종료</button>
         <div id="notice" role="status"><div class="panel"><h1 id="heading">게임 실행 확인 중</h1><p id="detail">다른 STIMPACK 게임이 실행 중인지 확인합니다.</p><button id="retry" type="button" hidden>다시 확인</button><a href="/games/">게임 목록</a></div></div>
       </section>
