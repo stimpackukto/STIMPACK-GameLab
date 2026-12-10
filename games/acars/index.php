@@ -45,12 +45,11 @@ $acarsLoggedIn = !empty($_SESSION['google_user']['sub']);
       <?php if ($acarsLoggedIn): ?>
         <span class="acars-status">● Google 로그인 완료</span>
         <h2>세계로 출발하세요</h2>
-        <p>Google Drive를 연결하여 항공사를 시작하거나 이전 계정을 복구하세요.</p>
+        <p>게임을 시작하면 Google Drive의 기존 개인키를 자동으로 불러옵니다. 신규 사용자는 개인키가 자동으로 생성됩니다.</p>
         <div class="acars-actions">
           <a class="button primary" href="/games/acars/play/?cloud=start">✈ 게임 시작</a>
-          <a class="button secondary" href="/games/acars/play/?cloud=restore">☁ 개인키 가져오기</a>
         </div>
-        <p class="acars-note">최초 이용 시 Google Drive 접근 승인이 필요합니다.</p>
+        <p class="acars-note">최초 이용 또는 권한 만료 시 Google Drive 접근 승인이 필요합니다.</p>
       <?php else: ?>
         <span class="acars-status off">● Google 로그인 필요</span>
         <h2>나만의 항공사 만들기</h2>
