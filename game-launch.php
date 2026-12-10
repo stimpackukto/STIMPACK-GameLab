@@ -3,7 +3,7 @@ declare(strict_types=1);
 // Internal Nginx rewrite target. The original game URL stays in the address bar.
 header('Cache-Control: no-store, private');
 header('X-Content-Type-Options: nosniff');
-$target = (string)($_SERVER['REQUEST_URI'] ?? '');
+$target = !empty($acarsExplicitLaunch) ? '/games/acars/play/?cloud=start' : (string)($_SERVER['REQUEST_URI'] ?? '');
 $path = parse_url($target, PHP_URL_PATH);
 if (!is_string($path) || !preg_match('~^/games/[a-zA-Z0-9_-]{1,80}(?:/|$)~D', $path) ||
     preg_match('~[\\\\\x00-\x20]~', $target) || strlen($target)>8192 ||
@@ -13,6 +13,11 @@ if (!is_string($path) || !preg_match('~^/games/[a-zA-Z0-9_-]{1,80}(?:/|$)~D', $p
     exit('Game not found');
 }
 $slug = explode('/', trim($path, '/'))[1];
+// The intro is a normal website page, not an active game session.
+if (strcasecmp($slug, 'acars') === 0 && preg_match('~^/games/acars/?(?:index\\.php)?$~i', $path)) {
+    require __DIR__ . '/games/acars/index.php';
+    exit;
+}
 require_once __DIR__ . '/includes/catalog.php';
 $title = $slug;
 foreach (catalog_load('game') as $item) {
