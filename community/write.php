@@ -5,10 +5,13 @@ require_once dirname(__DIR__) . '/includes/config.php';
 require_once dirname(__DIR__) . '/includes/admin.php';
 require_once dirname(__DIR__) . '/includes/db.php';
 
-$categories = ['게임', '앱', '개발', '버그·제안', '자유', 'ACARS'];
+$categories = ['게임', '앱', '개발', '버그·제안', '자유'];
+if (($_GET['category'] ?? '') === 'ACARS') {
+    $categories = ['ACARS'];
+}
 
 $isAdmin = gamelab_is_admin();
-if ($isAdmin) {
+if ($isAdmin && $categories !== ['ACARS']) {
     array_unshift($categories, '공지');
 }
 
@@ -279,7 +282,7 @@ function community_store_uploaded_images(array $files): array
 }
 
 if (!in_array($formCategory, $categories, true)) {
-    $formCategory = '자유';
+    $formCategory = $categories === ['ACARS'] ? 'ACARS' : '자유';
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
