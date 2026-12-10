@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/includes/config.php';
 require_once dirname(__DIR__) . '/includes/admin.php';
 require_once dirname(__DIR__) . '/includes/db.php';
 
-$categories = ['게임', '앱', '개발', '버그·제안', '자유'];
+$categories = ['게임', '앱', '개발', '버그·제안', '자유', 'ACARS'];
 
 $isAdmin = gamelab_is_admin();
 if ($isAdmin) {
@@ -33,7 +33,7 @@ $identitySub = $googleSub !== ''
     ? $googleSub
     : ($userEmail !== '' ? 'email:' . hash('sha256', $userEmail) : '');
 
-$formCategory = trim((string)($_POST['category'] ?? '자유'));
+$formCategory = trim((string)($_POST['category'] ?? $_GET['category'] ?? '자유'));
 $formTitle = trim((string)($_POST['title'] ?? ''));
 $formContent = trim((string)($_POST['content'] ?? ''));
 $formLinkUrl = trim((string)($_POST['link_url'] ?? ''));
@@ -455,7 +455,7 @@ require dirname(__DIR__) . '/includes/header.php';
                     </a>
                     <a
                         class="button secondary"
-                        href="/community/"
+                        href="<?= $formCategory === 'ACARS' ? '/community/?category=ACARS' : '/community/' ?>"
                     >
                         목록으로
                     </a>
@@ -584,7 +584,7 @@ require dirname(__DIR__) . '/includes/header.php';
 
                             <a
                                 class="button secondary"
-                                href="/community/"
+                                href="<?= $formCategory === 'ACARS' ? '/community/?category=ACARS' : '/community/' ?>"
                             >
                                 취소
                             </a>
