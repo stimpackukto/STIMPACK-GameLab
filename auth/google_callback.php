@@ -534,6 +534,29 @@ if ($googleSub === '') {
  * 관리자 권한을 갖는다.
  * ========================================================= */
 
+$driveRequest = $_SESSION['acars_drive_request'] ?? null;
+unset($_SESSION['acars_drive_request']);
+if (is_array($driveRequest)) {
+    $expected = (string)($driveRequest['sub'] ?? '');
+    $current = (string)($_SESSION['google_user']['sub'] ?? '');
+    if ($expected === '' || !hash_equals($expected, $googleSub) || !hash_equals($expected, $current)) {
+        fail('게임렙 로그인과 동일한 Google 계정으로 승인해 주세요.');
+    }
+    $scopes = explode(' ', (string)($token['scope'] ?? ''));
+    if (!in_array('https://www.googleapis.com/auth/drive.appdata', $scopes, true)) {
+        fail('Google Drive 앱 데이터 접근 권한이 필요합니다.');
+    }
+    $_SESSION['acars_drive_token'] = [
+        'sub' => $googleSub,
+        'token' => $accessToken,
+        'expires' => time() + min(3600, (int)($token['expires_in'] ?? 0)),
+    ];
+    unset($_SESSION['google_login_return']);
+    header('Location: /games/acars/play/?cloud=' . (($driveRequest['mode'] ?? '') === 'restore' ? 'restore' : 'start'));
+    exit;
+}
+unset($_SESSION['acars_drive_token']);
+
 $adminEmail =
     strtolower(
         trim(
@@ -653,7 +676,7 @@ try {
 // Redirect only to an explicitly approved same-origin path.
 $afterLogin = (string) ($_SESSION['google_login_return'] ?? '/');
 unset($_SESSION['google_login_return']);
-if (!in_array($afterLogin, ['/housingstudy/', '/games/Baduk/', '/test/', '/games/poker/'], true)) {
+if (!in_array($afterLogin, ['/housingstudy/', '/games/Baduk/', '/test/', '/games/poker/', '/games/acars/'], true)) {
     $afterLogin = '/';
 }
 header('Location: ' . $afterLogin);
