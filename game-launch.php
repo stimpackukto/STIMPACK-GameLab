@@ -56,6 +56,9 @@ if (strcasecmp($slug, 'poker') === 0 || $isAcarsPlay) {
     #notice .panel{max-width:460px;background:#102338;border:1px solid #38536d;border-radius:16px;padding:24px;text-align:center}
     #notice button,#notice a{color:#e6eef9}
     #poker-fullscreen{display:none}
+    <?php if ($isAcarsPlay): ?>
+    #poker-fullscreen{display:inline-flex;align-items:center}
+    <?php endif; ?>
     #poker-fullscreen-exit{display:none}
     #poker-stage:fullscreen,#poker-stage.poker-expanded{width:100%;height:100%;min-height:0;max-height:none;background:#080808}
     #poker-stage.poker-expanded{position:fixed;inset:0;z-index:2147483000;height:100dvh}
