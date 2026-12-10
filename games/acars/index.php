@@ -53,7 +53,7 @@ $acarsLoggedIn = !empty($_SESSION['google_user']['sub']);
         <h2>세계로 출발하세요</h2>
         <p>게임을 시작하면 Google Drive의 기존 개인키를 자동으로 불러옵니다. 신규 사용자는 개인키가 자동으로 생성됩니다.</p>
         <div class="acars-actions">
-          <a class="button primary" href="/games/acars/play/?cloud=start">✈ 게임 시작</a>
+          <a class="button primary" href="/games/acars/play/?cloud=start" target="_top">✈ 게임 시작</a>
           <a class="button secondary" href="#acars-community">ACARS 커뮤니티</a>
         </div>
         <p class="acars-note">최초 이용 또는 권한 만료 시 Google Drive 접근 승인이 필요합니다.</p>
