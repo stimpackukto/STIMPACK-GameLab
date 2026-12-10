@@ -40,6 +40,12 @@ $acarsLoggedIn = !empty($_SESSION['google_user']['sub']);
       <h1>STIMPACK ACARS</h1>
       <p>세계의 하늘을 연결하는 나만의 항공사를 만들어 보세요. 실제 공항을 거점으로 항공기를 구매하고 노선을 개설하며, 전 세계 플레이어들과 같은 지도에서 경쟁하는 실시간 항공사 경영 게임입니다.</p>
       <p>접속하지 않는 동안에도 항공기는 운항을 이어갑니다. 새로운 도시와 노선을 연결하며 항공사를 성장시켜 보세요.</p>
+      <div style="margin-top:22px;padding-top:18px;border-top:1px solid #29465e">
+        <h2 style="font-size:17px;color:#70d4fc;margin:0 0 10px">한글화 서비스 및 커뮤니티 안내</h2>
+        <p>STIMPACK ACARS는 해외 오픈소스 게임을 한글화하여 국내 이용자에게 제공하는 서비스입니다. 번역이 부정확하거나 아직 한글화되지 않은 부분은 아래 전용 게시판에 제보해 주시면 확인 후 지속적으로 수정하겠습니다.</p>
+        <p>항공사 경영에는 다양한 전략과 운영 노하우가 필요합니다. 같은 관심사를 가진 이용자들이 공략, 노선 정보, 운영 경험과 궁금한 점을 자유롭게 나눌 수 있도록 ACARS 전용 커뮤니티를 운영합니다.</p>
+        <a href="#acars-community" style="color:#70d4fc;font-weight:700;text-decoration:underline;text-underline-offset:3px">한글화 제보 및 정보 공유하기</a>
+      </div>
     </article>
     <section class="acars-account" aria-label="게임 시작 및 개인키 관리">
       <?php if ($acarsLoggedIn): ?>
