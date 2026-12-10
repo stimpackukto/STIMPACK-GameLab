@@ -322,14 +322,14 @@ require dirname(__DIR__) . '/includes/header.php';
                         <?php endif; ?>
                         <a
                             class="button secondary"
-                            href="/community/"
+                            href="<?= ($post['category'] ?? '') === 'ACARS' ? '/community/?category=ACARS' : '/community/' ?>"
                         >
                             목록
                         </a>
 
                         <a
                             class="button primary"
-                            href="/community/write.php"
+                            href="<?= ($post['category'] ?? '') === 'ACARS' ? '/community/write.php?category=ACARS' : '/community/write.php' ?>"
                         >
                             새글 +
                         </a>
