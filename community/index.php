@@ -6,13 +6,16 @@ require_once dirname(__DIR__) . '/includes/db.php';
 
 $pageTitle = 'STIMPACK LAB 커뮤니티';
 
-$categories = ['전체', '공지', '게임', '앱', '개발', '버그·제안', '자유'];
+$categories = ['전체', '공지', '게임', '앱', '개발', '버그·제안', '자유', 'ACARS'];
 $selectedCategory = trim((string)($_GET['category'] ?? '전체'));
 
 if (!in_array($selectedCategory, $categories, true)) {
     $selectedCategory = '전체';
 }
 
+if ($selectedCategory === 'ACARS') {
+    $pageTitle = 'ACARS 커뮤니티';
+}
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 20;
 $offset = ($page - 1) * $perPage;
@@ -93,11 +96,16 @@ require dirname(__DIR__) . '/includes/header.php';
 <section class="subhero community-hero">
     <div class="container">
         <p class="section-kicker">COMMUNITY</p>
-        <h1>STIMPACK LAB 커뮤니티</h1>
+        <h1><?= $selectedCategory === 'ACARS' ? 'ACARS 커뮤니티' : 'STIMPACK LAB 커뮤니티' ?></h1>
+        <?php if ($selectedCategory === 'ACARS'): ?>
+        <p>항공사 운영 팁, 노선 정보, 질문과 개선 의견을 나누는 공간입니다.</p>
+        <a class="button secondary small" href="/games/acars/">ACARS 게임으로 돌아가기</a>
+        <?php else: ?>
         <p>
             게임과 앱, 개발 과정과 테스트 이야기부터 자유로운 의견까지
             STIMPACK GAME LAB의 모든 이야기를 한곳에서 나누는 공간입니다.
         </p>
+        <?php endif; ?>
         <aside class="community-policy-notice" aria-label="커뮤니티 이용 안내">
             <strong>비공개 테스터 모집 안내</strong>
             <p>
@@ -131,7 +139,7 @@ require dirname(__DIR__) . '/includes/header.php';
 
             <a
                 class="community-compose"
-                href="/community/write.php"
+                href="<?= $selectedCategory === 'ACARS' ? '/community/write.php?category=ACARS' : '/community/write.php' ?>"
             >
                 새글 +
             </a>
