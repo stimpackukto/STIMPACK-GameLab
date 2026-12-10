@@ -77,5 +77,6 @@ $acarsLoggedIn = !empty($_SESSION['google_user']['sub']);
   </div>
   <p class="acars-source">오픈소스 기반 한국어 서비스 · <a href="https://github.com/anabelle/acars.pub" rel="noopener noreferrer">원본 ACARS 및 라이선스</a></p>
 </section>
+<?php require __DIR__ . '/guide.php'; ?>
 <?php require __DIR__ . '/community-board.php'; ?>
 <?php require __DIR__ . '/../../includes/footer.php'; ?>
