@@ -1,0 +1,23 @@
+<?php
+declare(strict_types=1);
+session_start();
+header('Cache-Control: private, no-store');
+$pageTitle = 'ACARS 항공사 경영';
+require __DIR__ . '/../../includes/header.php';
+$acarsLoggedIn = !empty($_SESSION['google_user']['sub']);
+?>
+<section class="container" style="max-width:980px;padding:40px 20px">
+  <h1>✈ STIMPACK ACARS</h1>
+  <p>실시간 세계지도에서 항공사를 설립하고 항공기를 구매하여 세계 노선을 운영하세요.</p>
+  <p>개인키는 암호화하여 본인의 Google Drive에 백업합니다. STIMPACK 서버에는 개인키를 저장하지 않습니다.</p>
+  <?php if ($acarsLoggedIn): ?>
+    <p>Google 로그인 완료</p>
+    <p><a class="btn btn-primary" href="/games/acars/play/?cloud=start">게임 시작 · Google Drive 연결</a></p>
+    <p><a class="btn" href="/games/acars/play/?cloud=restore">개인키 가져오기</a></p>
+    <p>처음 연결할 때 복구 암호를 설정합니다. 다른 기기에서는 같은 암호로 복구합니다.</p>
+  <?php else: ?>
+    <a class="btn btn-primary" href="/auth/google_login.php?return=%2Fgames%2Facars%2F">Google 로그인으로 시작</a>
+  <?php endif; ?>
+  <p><a href="https://github.com/anabelle/acars.pub" rel="noopener noreferrer">원본 ACARS · 오픈소스 라이선스</a></p>
+</section>
+<?php require __DIR__ . '/../../includes/footer.php'; ?>
