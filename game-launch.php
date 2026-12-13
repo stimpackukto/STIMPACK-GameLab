@@ -39,8 +39,6 @@ if (strcasecmp($slug, 'poker') === 0 || $isAcarsPlay || $isIndependenceFront) {
     // The same URL serves a wrapper for document navigation and raw HTML for an iframe.
     header('Vary: Sec-Fetch-Dest', false);
     $pageTitle = $isIndependenceFront ? '독립전선' : ($isAcarsPlay ? 'STIMPACK ACARS 항공사 경영' : 'STIMPACK 포커 아카데미');
-    // The current fan-game baseline is for development testing, not monetization.
-    if ($isIndependenceFront) $disablePageAds = true;
     // Manual display units use the common AdSense loader. Exclude this URL
     // from Auto ads in the AdSense console to prevent floating overlays.
     require __DIR__ . '/includes/header.php';
@@ -73,7 +71,6 @@ if (strcasecmp($slug, 'poker') === 0 || $isAcarsPlay || $isIndependenceFront) {
     #poker-stage:fullscreen #game-frame,#poker-stage.poker-expanded #game-frame{top:48px;height:calc(100% - 48px)}
     #poker-stage:fullscreen #poker-fullscreen-exit,#poker-stage.poker-expanded #poker-fullscreen-exit{display:block;position:absolute;top:4px;right:8px;z-index:5;min-height:40px}
     <?php if ($isIndependenceFront): ?>
-    #poker-shell{grid-template-columns:minmax(0,1fr)}
     #poker-stage{height:clamp(480px,calc(100dvh - 180px),1200px)}
     <?php endif; ?>
     @media(max-width:768px),(pointer:coarse){#poker-fullscreen{display:inline-flex;align-items:center}}
@@ -83,15 +80,15 @@ if (strcasecmp($slug, 'poker') === 0 || $isAcarsPlay || $isIndependenceFront) {
     <div class="poker-toolbar"><h1><?= e($pageTitle) ?></h1><div class="poker-actions"><?php if ($isAcarsPlay): ?><a class="button secondary" href="/games/acars/">게임 소개 · 가이드 · 커뮤니티</a><?php endif; ?><a class="button secondary" href="/games/">게임 목록</a><button class="button secondary" id="poker-fullscreen" type="button" aria-pressed="false">전체화면</button></div></div>
     <p class="poker-note"><?= $isIndependenceFront ? '실시간 전술 잠입 시뮬레이션 · 한글화 개발 버전' : ($isAcarsPlay ? '실시간 항공사 경영 · 글로벌 온라인 시뮬레이션' : '무료 포커 교육 게임 · 가상 칩만 사용 · 로그인 시 개인 플레이 기록 저장') ?></p>
     <div id="poker-shell">
-      <?php if (!$isIndependenceFront): ?><aside class="poker-rail" aria-label="왼쪽 광고"><?php stimpack_web_ad('left'); ?></aside><?php endif; ?>
+      <aside class="poker-rail" aria-label="왼쪽 광고"><?php stimpack_web_ad('left'); ?></aside>
       <section id="poker-stage" aria-label="<?= $isIndependenceFront ? '독립전선 게임' : ($isAcarsPlay ? 'ACARS 게임' : '포커 게임') ?>">
         <button class="button secondary" id="poker-fullscreen-exit" type="button">전체화면 종료</button>
         <div id="notice" role="status"><div class="panel"><h1 id="heading">게임 실행 확인 중</h1><p id="detail">다른 STIMPACK 게임이 실행 중인지 확인합니다.</p><button id="retry" type="button" hidden>다시 확인</button><a href="/games/">게임 목록</a></div></div>
       </section>
-      <?php if (!$isIndependenceFront): ?><aside class="poker-rail" aria-label="오른쪽 광고"><?php stimpack_web_ad('right'); ?></aside><?php endif; ?>
+      <aside class="poker-rail" aria-label="오른쪽 광고"><?php stimpack_web_ad('right'); ?></aside>
     </div>
     </section>
-    <?php if (!$isIndependenceFront): stimpack_web_ads_init(); endif; ?>
+    <?php stimpack_web_ads_init(); ?>
     <script>window.stimpackGameLaunch=<?= $settings ?>;</script>
     <script src="/assets/js/game-session.js?v=<?= (int)filemtime(__DIR__.'/assets/js/game-session.js') ?>"></script>
     <script>
