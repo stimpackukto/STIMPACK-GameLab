@@ -92,3 +92,6 @@ wow/
 
 # 웹게임 전체 제외
 /games/
+
+# STIMPACK Cars: 별도 저장소에서 수동 배포
+/cars/
