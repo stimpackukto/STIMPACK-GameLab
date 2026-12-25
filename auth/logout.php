@@ -11,6 +11,10 @@ session_set_cookie_params([
 
 session_start();
 
+// Explicit logout revokes trusted-device sign-in on this browser.
+require_once __DIR__ . '/../includes/google_trusted_device.php';
+gamelab_trusted_forget();
+
 $_SESSION = [];
 
 if (ini_get('session.use_cookies')) {
