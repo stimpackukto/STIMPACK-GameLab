@@ -20,6 +20,9 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+require_once __DIR__ . '/includes/google_trusted_device.php';
+gamelab_trusted_restore();
+
 
 const GAMELAB_ADMIN_EMAIL = 'esotarsound@gmail.com';
 
