@@ -658,6 +658,11 @@ $_SESSION['gamelab_admin'] =
 $_SESSION['google_login_at'] =
     time();
 
+// Remember this Google-verified browser for up to 30 days.
+// The remembered token only works when registered server-side.
+require_once __DIR__ . '/../includes/google_trusted_device.php';
+gamelab_trusted_issue($_SESSION['google_user']);
+
 
 /* =========================================================
  * Linked WoW web session (does not replace an existing different login)
