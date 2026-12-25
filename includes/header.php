@@ -13,6 +13,9 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+require_once __DIR__ . '/google_trusted_device.php';
+gamelab_trusted_restore();
+
 
 /* =========================================================
  * Google 로그인 사용자 확인
