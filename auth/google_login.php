@@ -11,7 +11,17 @@ session_set_cookie_params([
 
 session_start();
 
+// A previously Google-verified smartphone can restore its own session.
+require_once __DIR__ . '/../includes/google_trusted_device.php';
 $config = require '/etc/stimpack/google_oauth.php';
+
+// Do not redirect a valid trusted session back to Google's consent screen.
+if (gamelab_trusted_restore()) {
+    $afterLogin = (string)($_GET['return'] ?? '/');
+    $allowed = ['/housingstudy/', '/games/Baduk/', '/test/', '/wow/', '/games/poker/', '/games/acars/'];
+    header('Location: ' . (in_array($afterLogin, $allowed, true) ? $afterLogin : '/'));
+    exit;
+}
 
 $state = bin2hex(random_bytes(32));
 $_SESSION['google_oauth_state'] = $state;
@@ -31,7 +41,6 @@ $params = [
     'scope'         => 'openid email profile',
     'state'         => $state,
     'access_type'   => 'online',
-    'prompt'        => 'select_account',
 ];
 
 $url = 'https://accounts.google.com/o/oauth2/v2/auth?' .
