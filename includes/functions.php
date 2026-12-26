@@ -1,9 +1,13 @@
 <?php
 declare(strict_types=1);
 
-function e(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+// Trusted Google login can load the WoW config before this helper file.
+// Reuse its HTML-escaping helper when it has already been declared.
+if (!function_exists('e')) {
+    function e(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
 }
 
 function current_path(): string
