@@ -34,5 +34,11 @@ if (ini_get('session.use_cookies')) {
 
 session_destroy();
 
-header('Location: /');
+// Only the two local WoW sites may select a logout destination.
+$destination = match ($_GET['from'] ?? '') {
+    'wow' => '/wow/',
+    'wow-dev' => '/wow-dev/',
+    default => '/',
+};
+header('Location: ' . $destination, true, 303);
 exit;
