@@ -475,13 +475,22 @@ function fcm_category_send_message(
     ]);
 }
 
-$secret = fcm_category_request_value('secret');
+// Enable header-only authentication when the new shared secret is configured.
+$headerSecret = getenv('STIMPACK_FCM_SECRET');
+if ($headerSecret !== false && $headerSecret !== '') {
+    $expectedSecret = $headerSecret;
+    $secret = $_SERVER['HTTP_X_FCM_SECRET'] ?? '';
+} else {
+    if (!defined('FCM_TEST_SECRET') || FCM_TEST_SECRET === '') {
+        fcm_category_json(false, 'FCM 인증값이 설정되지 않았습니다.');
+    }
 
-if (!defined('FCM_TEST_SECRET') || FCM_TEST_SECRET === '') {
-    fcm_category_json(false, 'FCM_TEST_SECRET 설정이 없습니다.');
+    $expectedSecret = (string) FCM_TEST_SECRET;
+    $secret = fcm_category_request_value('secret');
 }
 
-if (!hash_equals((string)FCM_TEST_SECRET, $secret)) {
+if (!is_string($secret) || !hash_equals($expectedSecret, $secret)) {
+    http_response_code(403);
     fcm_category_json(false, '테스트 권한이 없습니다.');
 }
 
