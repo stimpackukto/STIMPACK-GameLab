@@ -703,6 +703,23 @@ require __DIR__ . '/includes/header.php';
     .opendoor-entry .opendoor-icon {width:56px;height:56px;}
 }
 @media(prefers-reduced-motion:reduce){.wow-feature-hero .opendoor-entry,.opendoor-entry .opendoor-icon{transition:none;}}
+/* GameLAB-wide voluntary support, separate from WoW point purchases. */
+.wow-feature-hero .gamelab-support-entry {
+    position:absolute;z-index:3;top:113px;right:clamp(12px,2vw,38px);
+    display:flex;align-items:center;justify-content:center;width:88px;
+    padding:0;border:0;background:none;text-decoration:none;
+    transition:transform .25s ease;
+}
+.gamelab-support-icon {display:block;width:87px;height:87px;filter:drop-shadow(0 0 12px rgba(48,235,184,.5));transition:filter .25s ease;}
+.gamelab-support-entry:hover,.gamelab-support-entry:focus-visible {transform:translateY(-4px) scale(1.04);}
+.gamelab-support-entry:hover .gamelab-support-icon,.gamelab-support-entry:focus-visible .gamelab-support-icon {filter:drop-shadow(0 0 22px rgba(48,235,184,.85));}
+.gamelab-support-entry:focus-visible {outline:2px solid #aaffdf;outline-offset:4px;border-radius:12px;}
+@media(max-width:1100px){
+    .wow-feature-hero .gamelab-support-entry {position:relative;top:auto;right:auto;align-self:flex-end;margin:0 0 12px;}
+    .gamelab-support-icon {width:56px;height:56px;}
+}
+@media(prefers-reduced-motion:reduce){.gamelab-support-entry,.gamelab-support-icon{transition:none;}}
+
 
 </style>
 
@@ -748,6 +765,18 @@ require __DIR__ . '/includes/header.php';
                 <path d="M100 43v14m-7-7h14M145 74v10m-5-5h10M76 21v8m-4-4h8" stroke="#fff3bf" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
             
+        </a>
+        <a class="gamelab-support-entry" href="https://www.alldonation.co.kr/@XMJ552H0/support" target="_blank" rel="noopener noreferrer" aria-label="STIMPACK GameLAB 후원하기 (새 탭)" title="STIMPACK GameLAB 후원하기">
+            <svg class="gamelab-support-icon" aria-hidden="true" viewBox="0 0 180 180" fill="none">
+                <defs>
+                    <radialGradient id="support-aura"><stop stop-color="#45ffd0" stop-opacity=".6"/><stop offset="1" stop-color="#12cda5" stop-opacity="0"/></radialGradient>
+                    <linearGradient id="support-heart" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d2fff0"/><stop offset=".48" stop-color="#4ce9be"/><stop offset="1" stop-color="#087b70"/></linearGradient>
+                </defs>
+                <circle cx="90" cy="78" r="78" fill="url(#support-aura)"/>
+                <path d="M90 135 39 85C8 53 50 17 78 43L90 56 102 43C130 17 172 53 141 85Z" fill="url(#support-heart)" stroke="#baffea" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M42 65Q48 43 68 49" stroke="#e0fff6" stroke-width="5" stroke-linecap="round"/>
+                <text x="90" y="162" text-anchor="middle" fill="#c4fff0" font-size="24" font-weight="700">후원하기</text>
+            </svg>
         </a>
 
 
