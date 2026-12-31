@@ -17,6 +17,22 @@ function fcm_category_json(bool $success, string $message, array $extra = []): v
         ob_clean();
     }
 
+    // Only the worldserver requests a short, non-sensitive receipt.
+    if (($_SERVER['HTTP_X_FCM_RECEIPT'] ?? '') === '1') {
+        header('Content-Type: text/plain; charset=utf-8');
+        $sent = (int)($extra['sent_count'] ?? 0);
+        $failed = (int)($extra['fail_count'] ?? 0);
+        $state = $sent > 0 ? ($failed > 0 ? 'partial' : 'sent') : 'failed';
+        if ($success && $sent === 0 && $failed === 0) {
+            $state = isset($extra['quiet_hours']) ? 'quiet' : 'no_targets';
+        }
+        if ($state === 'failed') {
+            error_log('[worldserver-fcm] ' . $message . ' failed=' . $failed);
+        }
+        echo "$state sent=$sent failed=$failed";
+        exit;
+    }
+
     echo json_encode(array_merge([
         'success' => $success,
         'ok'      => $success ? 1 : 0,
@@ -475,23 +491,36 @@ function fcm_category_send_message(
     ]);
 }
 
-// Enable header-only authentication when the new shared secret is configured.
-$headerSecret = getenv('STIMPACK_FCM_SECRET');
-if ($headerSecret !== false && $headerSecret !== '') {
-    $expectedSecret = $headerSecret;
+// Keep existing header-only installations header-only. On legacy sites the
+// dedicated server key coexists with the existing website callers.
+$configuredKey = (string)server_env('STIMPACK_FCM_SECRET', '');
+if ($configuredKey !== '' || isset($_SERVER['HTTP_X_FCM_SECRET'])) {
+    $expectedSecret = $configuredKey;
+    if ($expectedSecret === '') {
+        $line = @file_get_contents('/etc/trinity-fcm.env', false, null, 0, 256);
+        if (!is_string($line) || !preg_match('/\ASTIMPACK_FCM_SECRET=([a-f0-9]{64})\r?\n?\z/', $line, $match)) {
+            http_response_code(503);
+            fcm_category_json(false, 'FCM 서버 전용 키를 읽을 수 없습니다.');
+        }
+        $expectedSecret = $match[1];
+    }
     $secret = $_SERVER['HTTP_X_FCM_SECRET'] ?? '';
 } else {
     if (!defined('FCM_TEST_SECRET') || FCM_TEST_SECRET === '') {
         fcm_category_json(false, 'FCM 인증값이 설정되지 않았습니다.');
     }
-
-    $expectedSecret = (string) FCM_TEST_SECRET;
+    $expectedSecret = (string)FCM_TEST_SECRET;
     $secret = fcm_category_request_value('secret');
 }
 
 if (!is_string($secret) || !hash_equals($expectedSecret, $secret)) {
     http_response_code(403);
     fcm_category_json(false, '테스트 권한이 없습니다.');
+}
+
+// Authenticated deployment check. Do not query recipients or send any push.
+if (isset($_SERVER['HTTP_X_FCM_SECRET']) && fcm_category_request_value('type') === 'auth_check') {
+    fcm_category_json(true, 'FCM server authentication OK', ['authenticated' => true]);
 }
 
 $category = fcm_category_request_value('category');
@@ -645,7 +674,16 @@ foreach ($devices as $device) {
     }
 }
 
-fcm_category_json(true, 'FCM 카테고리 발송 완료', [
+if ($failCount > 0) {
+    // Do not log registration tokens, account IDs or message contents.
+    $first = $errors[0] ?? [];
+    $status = $first['firebase_response']['error']['status'] ?? '';
+    error_log(sprintf('[worldserver-fcm] sent=%d failed=%d http=%d transport=%d status=%s',
+        $sentCount, $failCount, $first['http_code'] ?? 0, $first['curl_errno'] ?? 0,
+        is_string($status) && preg_match('/^[A-Z_]+$/D', $status) ? $status : 'unknown'));
+}
+
+fcm_category_json($sentCount > 0, $sentCount > 0 ? 'FCM 카테고리 발송 완료' : 'FCM 카테고리 발송 실패', [
     'category' => $category,
     'category_codes' => $categoryCodes,
     'type' => $type,
